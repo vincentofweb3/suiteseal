@@ -68,6 +68,29 @@ the date given, and their results can change.
 - Every stored byte locks a storage deposit, and `-simulate only` estimates gas without
   broadcasting `[VERIFIED: https://github.com/gnolang/gno/blob/v1.8.0/docs/resources/gas-fees.md]`.
 
+### Packages on the chain and the scanner
+
+- `vm/qpaths` lists deployed paths by prefix and accepts `limit` up to 10000. On 2026-12-07 it
+  returned 900 paths under `gno.land/p/` and 2,442 under `gno.land/r/` `[VERIFIED: live vm/qpaths
+  query to https://rpc.onyx.testnets.gno.land:443 on 2026-12-07]`.
+- `tool/scan.py run --prefix gno.land/p/nt/` re-tested 31 packages from `onyx-1` with gno v1.8.0:
+  28 pass, 2 have no tests, 1 timed out (`gno.land/p/nt/bptree/v0`), 780 tests passed. Single
+  packages took from 2 to 55 seconds `[VERIFIED: local run on 2026-12-07]`.
+- The RPC's JSON-RPC GET form, `/abci_query?path="vm/qfile"&data=0x<hex>`, answers with
+  `Access-Control-Allow-Origin: *`, which lets the browser re-compute a source hash itself
+  `[VERIFIED: live request from the web app's in-browser check on 2026-12-07]`.
+
+### Next.js
+
+- The web app pins Next.js 16.5.0 and React 19.3.1 (`web/package.json`). In this version
+  `params` is a Promise, `fetch` is not cached unless it passes `next.revalidate`, route
+  handlers are not cached, and `revalidateTag` takes a second argument
+  `[VERIFIED: local file web/node_modules/next/dist/docs/]`.
+- An empty `generateStaticParams` lets dynamic segments be rendered on first visit and then
+  revalidated `[VERIFIED: local file web/node_modules/next/dist/docs/app/api-reference/functions/generate-static-params.md]`.
+- `next build` completed with every route compiled, and a local `next start` served every page,
+  API route, badge and share image `[VERIFIED: local run on 2026-12-07]`.
+
 ### Gno language and gnoweb
 
 - Inside a crossing function, `cur.Previous().Address()` identifies the caller
@@ -108,8 +131,10 @@ the date given, and their results can change.
 
 - `https://faucet.gno.land` funds `onyx-1` addresses. It answered HTTP 200, but nothing here
   requested funds `[ASSUMPTION]`.
-- `.github/workflows/pages.yml` publishes `web/` to GitHub Pages once Pages is set to GitHub
-  Actions. It has not run yet `[ASSUMPTION]`.
+- Vercel builds `web/` with its Next.js preset once the Root Directory is set to `web`. The
+  project has not been imported yet `[ASSUMPTION]`.
+- `.github/workflows/scan.yml` finishes a first full scan of about 3,300 packages within the
+  shard time limit. It has not run yet `[ASSUMPTION]`.
 - Imports of a package under test resolve through gno's loader and may come from the local
   `GNOROOT` copy rather than the chain `[ASSUMPTION]`.
 - Onyx may be reset or replaced, and its state with it `[ASSUMPTION]`.
@@ -121,4 +146,5 @@ the date given, and their results can change.
 - The gas that `Register`, `Seal`, `Confirm` and `SetHomepage` need on Onyx `[UNKNOWN]`.
 - Whether `nym-suiteseal001` is still free when a human registers it `[UNKNOWN]`.
 - The deployment link, the transaction hashes and the self-seal number `[UNKNOWN]`.
-- The hosted web app URL and the public repository URL `[UNKNOWN]`.
+- The hosted web app URL `[UNKNOWN]`.
+- The results of a full testnet scan `[UNKNOWN]`.

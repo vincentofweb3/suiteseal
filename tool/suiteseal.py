@@ -341,20 +341,40 @@ def parse_test_output(output: str) -> tuple[list[str], list[str]]:
     return passed, failed
 
 
-def run_gno_tests(directory: Path, gno: str, network: Network, pkgpath: str) -> TestRun:
+def timeout_output(error: subprocess.TimeoutExpired) -> str:
+    parts = []
+    for stream in (error.stdout, error.stderr):
+        if isinstance(stream, bytes):
+            parts.append(stream.decode("utf-8", "replace"))
+        elif isinstance(stream, str):
+            parts.append(stream)
+    return "".join(parts)
+
+
+def run_gno_tests(
+    directory: Path,
+    gno: str,
+    network: Network,
+    pkgpath: str,
+    timeout: float = TEST_TIMEOUT_SECONDS,
+    gnohome: Path | None = None,
+) -> TestRun:
     domain = pkgpath.split("/", 1)[0]
-    gnohome = cache_home()
+    gnohome = gnohome or cache_home()
     gnohome.mkdir(parents=True, exist_ok=True)
     environment = gno_environment(gnohome)
     started = time.monotonic()
-    download = subprocess.run(
-        [gno, "mod", "download", "-remote-overrides", f"{domain}={network.remote}"],
-        cwd=directory,
-        env=environment,
-        capture_output=True,
-        text=True,
-        timeout=TEST_TIMEOUT_SECONDS,
-    )
+    try:
+        download = subprocess.run(
+            [gno, "mod", "download", "-remote-overrides", f"{domain}={network.remote}"],
+            cwd=directory,
+            env=environment,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired as error:
+        return TestRun(exit_code=124, seconds=time.monotonic() - started, output=timeout_output(error), stage="timeout")
     if download.returncode != 0:
         return TestRun(
             exit_code=download.returncode,
@@ -362,6 +382,7 @@ def run_gno_tests(directory: Path, gno: str, network: Network, pkgpath: str) -> 
             output=download.stdout + download.stderr,
             stage="dependencies",
         )
+    remaining = max(1.0, timeout - (time.monotonic() - started))
     try:
         test = subprocess.run(
             [gno, "test", "-v", "."],
@@ -369,11 +390,10 @@ def run_gno_tests(directory: Path, gno: str, network: Network, pkgpath: str) -> 
             env=environment,
             capture_output=True,
             text=True,
-            timeout=TEST_TIMEOUT_SECONDS,
+            timeout=remaining,
         )
     except subprocess.TimeoutExpired as error:
-        output = (error.stdout or "") if isinstance(error.stdout, str) else ""
-        return TestRun(exit_code=124, seconds=time.monotonic() - started, output=output, stage="timeout")
+        return TestRun(exit_code=124, seconds=time.monotonic() - started, output=timeout_output(error), stage="timeout")
     combined = test.stdout + test.stderr
     passed, failed = parse_test_output(combined)
     return TestRun(

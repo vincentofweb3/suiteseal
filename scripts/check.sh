@@ -39,16 +39,25 @@ else
   status=1
 fi
 
-echo "=== web core ==="
+echo "=== scanner selftest ==="
+if python3 tool/scan.py selftest; then
+  echo "scanner selftest: PASS"
+else
+  echo "scanner selftest: FAIL"
+  status=1
+fi
+
+echo "=== web tests ==="
 if command -v node >/dev/null 2>&1; then
-  if node web/core.test.mjs && node --check web/app.js; then
-    echo "web core: PASS"
+  if node --test web/test/core.test.ts web/test/badge.test.ts >/dev/null; then
+    echo "web tests: PASS"
   else
-    echo "web core: FAIL"
+    node --test web/test/core.test.ts web/test/badge.test.ts
+    echo "web tests: FAIL"
     status=1
   fi
 else
-  echo "web core: SKIPPED (node is not installed)"
+  echo "web tests: SKIPPED (node is not installed)"
 fi
 
 echo "=== scripts ==="

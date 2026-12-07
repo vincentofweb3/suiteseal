@@ -2,8 +2,9 @@
 
 ## Status
 
-The realm, the checker, the web app and the scripts work, and every offline check passes. The
-checker has also run against live Onyx packages. **The registry realm is not deployed.** No
+The realm, the checker, the testnet scanner, the web app and the scripts work, and every offline
+check passes. The checker and the scanner have also run against live Onyx packages, and the web app
+has been built and served locally against the live chain. **The registry realm is not deployed.** No
 transaction has been signed or broadcast, no transaction hash exists, and the gas parameters are
 unverified `[UNKNOWN]`. Deployment needs a human with a funded `onyx-1` key; see `docs/DEPLOY.md`.
 
@@ -57,21 +58,54 @@ addresses confirm or dispute it.
   them anymore.
 - **Docs:** README, `docs/DEPLOY.md`, `docs/DEMO.md`, `docs/FACTS.md` and this file rewritten.
 
+## What changed on 2026-12-07
+
+- **Web app rebuilt as a Next.js 16 app** (`web/`, App Router, TypeScript), to be hosted on
+  Vercel. The static `index.html`, `app.js`, `core.js`, `config.js` and `style.css` were
+  replaced; `web/lib/core.ts` carries the same source hash and is tested against the same pinned
+  vectors.
+  - `/pkg/<path>`: server-rendered from the chain, revalidated every 60 seconds, with a button
+    that re-computes the hash in the visitor's browser.
+  - `/seal/<id>`, `/health` (filters and pagination on the server), `/developers`.
+  - `/badge/<path>` SVG badges, `/og/<path>` share images, and a JSON API under `/api/` with
+    open CORS and CDN cache headers.
+  - After an Adena transaction a server action invalidates the cached registry reads, so the next
+    render shows the new state.
+- **Testnet scanner** `tool/scan.py` (standard library only): `run`, `merge`, `list` and
+  `selftest`. Sharded, parallel, with per-package time limits, a time budget and reuse of stable
+  results from the previous scan.
+- **Workflows:** `check.yml` now also installs, tests, typechecks and builds the web app.
+  `scan.yml` runs the scanner daily in 12 shards and publishes to the `scan-latest` release.
+  `pages.yml` was removed before the first push.
+- `tool/suiteseal.py`: a timeout while downloading dependencies is now reported as a timeout
+  instead of an exception.
+- `scripts/check.sh` runs the scanner selftest and the web unit tests; `Makefile` gained
+  `web-install`, `web-build` and `scan-sample`, and `serve` runs `next dev`.
+
 ## Validation observed in this environment
 
 | Command | Result |
 |---|---|
-| `scripts/check.sh` | `realm tests: PASS`, `realm format: PASS`, `checker selftest: PASS`, `web core: PASS`, `scripts: PASS`; exit 0 |
+| `scripts/check.sh` (2026-12-07) | `realm tests: PASS`, `realm format: PASS`, `checker selftest: PASS`, `scanner selftest: PASS`, `web tests: PASS`, `scripts: PASS`; exit 0 |
 | `gno test -v ./realm` (GNOROOT=tools/gnoroot) | 25 `--- PASS`, 0 `--- FAIL`, `ok ./realm` |
 | `gno fmt -diff ./realm` | no diff |
 | `python3 tool/suiteseal.py selftest` | `selftest: PASS` |
-| `node web/core.test.mjs` | `web core: PASS (8 checks)` |
+| `npm test` in `web/` | 13 tests: 12 pass, 1 skipped (the optional check against a local digest directory) |
+| `npm run typecheck` in `web/` | no errors |
+| `npx next build` in `web/` | compiled, 12 static pages generated, every dynamic route listed |
+| `next start` with the p/nt scan file, every route by curl | pages 200 (404 for `/seal/99` and an unknown URL), API JSON with CORS, badges `image/svg+xml` with `s-maxage=300`, share images `image/png`, 400 and 404 JSON for bad input |
+| `python3 tool/scan.py selftest` | `scan selftest: PASS` |
+| `python3 tool/scan.py run --prefix gno.land/p/nt/` | 31 packages: 28 pass, 2 no tests, 1 timeout (`bptree/v0`), 780 tests passed |
+| `python3 tool/scan.py list --count` | `gno.land/p/ 900`, `gno.land/r/ 2442` |
 | root `./scripts/validate.sh` | `04-suiteseal-gnoland PASS selftest+realm+fmt`; exit 0 |
 | `python3 tool/suiteseal.py check --pkgpath gno.land/p/nt/grc20/v0` | 12 files, 7 test files, `✔ 19 passed in 29.1s`, hash `c758842c…a59a88`, plan `SEAL`, registry `not deployed on this network yet` |
 | `python3 tool/suiteseal.py check --pkgpath gno.land/p/nt/avl/v0` | 10 files, 5 test files, 82 passed, hash `919bd770…4e897a7473` |
 | `python3 tool/suiteseal.py digest --pkgpath gno.land/p/nt/avl/v0` | `919bd77079e779002564bf62c524f86683994602c1f711c8ff01df4e897a7473` |
 | `web/core.js` in node on the same live files | the same hash |
 | web app in headless Chromium against live Onyx | inspected `gno.land/p/nt/avl/v0` and showed the same hash |
+| Next.js app in headless Chromium, **Re-check in my browser** on `avl/v0` | `✓ Your browser fetched the files … and got the same hash` (files proxied from Onyx through the mock RPC) |
+| Next.js app, search box given a gnoweb URL | navigated to `/pkg/gno.land/p/nt/ufmt/v0` |
+| Next.js app at 390 px wide: home, package, health | 0 px horizontal overflow, no page errors |
 | `GNO_KEY_NAME=suiteseal-deployer scripts/deploy.sh --dry-run` | 25 tests passed, the addpkg and `Seal` calls with the key shown as `"$GNO_KEY_NAME"`; exit 0 |
 | same with `SUITESEAL_HOMEPAGE=… --skip-publish --skip-seal` | the `SetHomepage` call only; exit 0 |
 | `scripts/deploy.sh --dry-run` without `GNO_KEY_NAME` | `error: GNO_KEY_NAME is not set…`, exit 1 |
@@ -83,7 +117,7 @@ addresses confirm or dispute it.
 The web app's registry views (seal blocks, votes, requests, leaderboard, dialogs) were checked in
 headless Chromium at desktop and mobile widths. They ran against a local mock RPC that served JSON
 produced by the realm's own `Render` in a temporary test, and proxied every other query to Onyx.
-Those screenshots are QA only and show no on-chain data.
+The fixture timestamps are from 2009. Those screenshots are QA only and show no on-chain data.
 
 ## What is NOT verified
 
@@ -102,7 +136,9 @@ Those screenshots are QA only and show no on-chain data.
   `[VERIFIED: https://docs.adena.app/integrations/transactions/sign-and-send-a-transaction.md]`.
 - **gnoweb rendering of the realm on a real node.** The realm's markdown was checked by tests and
   by reading it. It was never served by gnoweb, because the realm is not deployed.
-- **GitHub workflows.** `check.yml` and `pages.yml` have never run.
+- **GitHub workflows.** `check.yml` and `scan.yml` have not run yet. A full testnet scan has
+  never run, so its duration and results are unknown `[UNKNOWN]`.
+- **Vercel.** The app has not been deployed; its URL does not exist yet `[UNKNOWN]`.
 - **Local-chain rehearsal skipped.** Downloading `gnodev` was blocked by this environment's
   permission classifier.
 - **Not installed here:** `make` (Makefile targets were run as their underlying commands) and
@@ -137,6 +173,12 @@ Those screenshots are QA only and show no on-chain data.
 - **Imports resolve through gno's loader.** The package under test is always the chain's copy.
   Its dependencies may come from the local `GNOROOT` `[ASSUMPTION]`.
 - **Testnet resets.** Onyx may be reset, and seals with it `[ASSUMPTION]`.
+- **Scan results are one verifier's view.** They come from this repository's workflow, with gno
+  v1.8.0 on GitHub's runners. A failure can come from the package, a dependency or a toolchain
+  difference with the chain; the page says so and shows the output tail.
+- **Load on the public RPC.** A full scan downloads every package; 12 shards with 3 workers each
+  make up to 36 downloads at a time. Later runs reuse stable results and download only new
+  packages.
 - **Ranking cost.** The home page and `json` read every verifier and every open request to rank
   them. The cost is linear and bounded by the 3,000,000,000 per-query gas budget. At very large
   counts the leaderboard would need an index `[ASSUMPTION]`.
@@ -156,6 +198,7 @@ Those screenshots are QA only and show no on-chain data.
 4. `scripts/deploy.sh --dry-run`, then `--estimate`, then `scripts/deploy.sh`.
 5. `scripts/verify-onchain.sh`, then copy the link and the hashes from
    `attestations/deployment.json` into the README and the submission.
-6. Publish the repository, enable GitHub Pages, and set the homepage (`docs/DEPLOY.md`, step 8).
+6. Import the repository on Vercel with Root Directory `web`, set the realm's homepage, and run
+   the `Testnet scan` workflow once (`docs/DEPLOY.md`, step 8).
 7. Seal a few real packages, ask other builders to confirm them, and record the video from
    `docs/DEMO.md`.

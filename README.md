@@ -8,14 +8,20 @@ from the chain, re-runs its tests against those exact bytes, and records the res
 a **seal**. Other people repeat the check and **confirm** the seal, or **dispute** it. Any realm
 can import the registry and refuse to depend on code nobody has verified.
 
+A scheduled scanner does the same for **every** package on the testnet and publishes a health
+report, so the web app has something to say about any package, sealed or not. Onyx currently
+serves 900 packages under `gno.land/p/` and 2,442 realms under `gno.land/r/` `[VERIFIED: live
+vm/qpaths query to https://rpc.onyx.testnets.gno.land:443 on 2026-12-07]`.
+
 | | |
 |---|---|
 | Registry realm | `gno.land/r/nym-suiteseal001/v0`: **not deployed yet** `[UNKNOWN]` until the deployment in [`docs/DEPLOY.md`](docs/DEPLOY.md) runs |
 | Live pages | `https://onyx.testnets.gno.land/r/nym-suiteseal001/v0` once deployed `[UNKNOWN]` |
-| Web app | [`web/`](web/), static, no build step; hosted URL `[UNKNOWN]` until GitHub Pages is enabled |
+| Web app | [`web/`](web/), Next.js 16, server-rendered from the chain on every visit; hosted on Vercel, URL `[UNKNOWN]` until the project is imported ([`docs/DEPLOY.md`](docs/DEPLOY.md), step 8) |
+| Testnet health | [`tool/scan.py`](tool/scan.py) run daily by [`scan.yml`](.github/workflows/scan.yml); the first full run has not happened yet `[UNKNOWN]` |
 | Network | Gno.land testnet Onyx, chain id `onyx-1` `[VERIFIED: gnoconnect meta tags served by https://onyx.testnets.gno.land on 2026-12-06]` |
 | Toolchain | gno v1.8.0 release binaries, checksum-verified `[VERIFIED: https://github.com/gnolang/gno/releases/tag/v1.8.0]` |
-| Checks | 25 realm tests, checker selftest, web core tests, script checks: `./scripts/check.sh` |
+| Checks | 25 realm tests, checker and scanner selftests, web unit tests, script checks: `./scripts/check.sh`; typecheck and production build of the web app in CI |
 
 ## Why this matters
 
@@ -68,16 +74,27 @@ The checker chooses the next step itself. With no seal it plans a **Seal**. When
 matches your hash and test count it plans a **Confirm**. When it does not match, or your tests
 fail, it plans a **Dispute** with the reason filled in.
 
-## Three ways to use it
+## Four ways to use it
 
 1. **On gno.land itself.** The registry realm renders its own pages: home, one page per package,
    one per seal, open requests and a verifier leaderboard. Buttons on those pages open gnoweb's
    transaction form, which Adena signs.
-2. **In the web app.** [`web/`](web/) fetches any package from the chain and computes its source
-   hash in the browser. It shows which seals match the bytes on chain right now. Requests,
-   confirmations, disputes and seals are signed with Adena `[VERIFIED: https://docs.adena.app/integrations/transactions/sign-and-send-a-transaction.md]`.
-   `make serve`, or `python3 -m http.server 8080 -d web` without make, runs it locally.
-3. **From another realm.**
+2. **In the web app.** [`web/`](web/) is a Next.js app that reads the chain on the server:
+   - `/pkg/<path>`: any deployed package. The server downloads its files, computes the source
+     hash and shows which seals match the bytes on chain right now. A button re-computes the
+     hash in your own browser, so you do not have to trust the server.
+   - `/health`: the latest scan of every package, filterable by result, kind and path.
+   - `/badge/<path>`: an SVG badge for a README, for the seal status or the scan result.
+   - `/api/pkg/<path>`, `/api/seal/<id>`, `/api/registry`, `/api/requests`, `/api/health`: the same
+     data as JSON, open to any origin.
+   - Requests, confirmations, disputes and seals are signed with Adena
+     `[VERIFIED: https://docs.adena.app/integrations/transactions/sign-and-send-a-transaction.md]`;
+     the page re-reads the registry as soon as the transaction is in.
+
+   `make web-install && make serve` runs it on http://127.0.0.1:3000.
+3. **In a README.** `[![SuiteSeal](<site>/badge/gno.land/p/nt/avl/v0)](<site>/pkg/gno.land/p/nt/avl/v0)`
+   shows the live status wherever people decide whether to import a package.
+4. **From another realm.**
 
    ```go
    import suiteseal "gno.land/r/nym-suiteseal001/v0"
@@ -106,9 +123,31 @@ fail, it plans a **Dispute** with the reason filled in.
 ```
 
 The source hash format `suiteseal-src/1` is implemented twice, in [`tool/suiteseal.py`](tool/suiteseal.py)
-and [`web/core.js`](web/core.js). Both are tested against the same pinned vectors. On Onyx's
+and [`web/lib/core.ts`](web/lib/core.ts). Both are tested against the same pinned vectors. On Onyx's
 `gno.land/p/nt/avl/v0`, the CLI and the browser both computed
 `919bd77079e779002564bf62c524f86683994602c1f711c8ff01df4e897a7473` `[VERIFIED: local run on 2026-12-06]`.
+
+## Testnet health
+
+[`tool/scan.py`](tool/scan.py) lists every package with `vm/qpaths`, downloads each one from the
+chain and runs `gno test` on it, with a time limit and its own gno cache per worker. Results are
+`pass`, `fail`, `no_tests`, `error` (the package did not resolve or build) and `timeout`. Deployed
+packages cannot change, so a stable result is reused on the next run and only new packages are
+tested. The GitHub Action splits the work into 12 shards, merges them and publishes
+`latest.json` and `history.json` to the `scan-latest` release, where the web app reads them.
+
+A local run over the 31 packages under `gno.land/p/nt/` gave 28 passing, 2 without tests and 1
+timeout (`gno.land/p/nt/bptree/v0`), with 780 tests passed in total `[VERIFIED: local
+run of tool/scan.py against onyx-1 on 2026-12-07]`.
+
+```bash
+python3 tool/scan.py run --prefix gno.land/p/nt/ --jobs 3 --progress --out scan.json
+python3 tool/scan.py list --count
+```
+
+A scan result is evidence, not a seal. It is produced by this repository's workflow, so it carries
+the same trust as any single verifier; seals and confirmations on chain are what other realms can
+check.
 
 ## The realm API
 
@@ -172,8 +211,11 @@ realm/render.gno           the gnoweb pages
 realm/json.gno             the JSON views used by the CLI and the web app
 realm/suiteseal_test.gno   25 realm tests
 tool/suiteseal.py          check, status, fetch, digest, selftest; Python standard library only
-web/                       the web app: index.html, app.js, core.js, style.css, config.js
-web/core.test.mjs          pinned-vector tests for the browser implementation
+tool/scan.py               the testnet scanner: run, merge, list, selftest
+web/app/                   the Next.js pages, the JSON API, the badges and the share images
+web/lib/core.ts            source hash, chain queries and links; shared by server and browser
+web/test/                  pinned-vector and badge tests (node --test)
+.github/workflows/         check.yml for CI, scan.yml for the daily testnet scan
 scripts/install-gno.sh     gno, gnokey and the stdlibs, checksum-verified
 scripts/check.sh           every offline check
 scripts/deploy.sh          test, publish, re-test from the chain, self-seal; --dry-run, --estimate

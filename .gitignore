@@ -9,3 +9,6 @@ node_modules/
 *.log
 __pycache__/
 coverage/
+web/next-env.d.ts
+*.tsbuildinfo
+scan-sample.json

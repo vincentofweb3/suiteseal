@@ -7,8 +7,8 @@
   repository, and the toolchain download lands in `tools/bin/`, which is ignored.
 - The realm module path `gno.land/r/nym-suiteseal001/v0` is the deployment identity. It was
   `gno.land/r/suiteseal/v0` until 2026-12-06 and changed because Onyx enforces namespaces, so an
-  ordinary key cannot publish there (`docs/DEPLOY.md`). `web/config.js` and
-  `FALLBACK_REGISTRY` in `tool/suiteseal.py` carry the same path; the realm's own links follow
+  ordinary key cannot publish there (`docs/DEPLOY.md`). The `registry` default in
+  `web/lib/config.ts` and `FALLBACK_REGISTRY` in `tool/suiteseal.py` carry the same path; the realm's own links follow
   `cur.PkgPath()`. Changing it means changing the deployment, so do not change it
   casually.
 
@@ -23,7 +23,14 @@
   (`expectAbort` in `realm/suiteseal_test.gno`).
 - The realm panics with plain strings, not error values, because a Gno type assertion to an
   interface type is not supported.
-- Python code uses the standard library only and must pass `python3 tool/suiteseal.py selftest`.
+- Python code uses the standard library only and must pass `python3 tool/suiteseal.py selftest`
+  and `python3 tool/scan.py selftest`.
+- The web app in `web/` is Next.js 16 with the App Router. Read the bundled docs in
+  `web/node_modules/next/dist/docs/` before relying on remembered Next.js behaviour: `params` is a
+  Promise, `fetch` is uncached unless it passes `next.revalidate`, and `revalidateTag` takes two
+  arguments.
+- `web/lib/core.ts` must keep the source hash identical to `tool/suiteseal.py`; both are tested
+  against the same pinned vectors.
 - No inline comments in source files.
 
 ## Validation
@@ -31,7 +38,8 @@
 ```bash
 ./scripts/install-gno.sh
 ./scripts/check.sh
+cd web && npm ci && npm run typecheck && npm run build
 ```
 
 `scripts/check.sh` must report `realm tests: PASS`, `realm format: PASS`,
-`checker selftest: PASS`, `web core: PASS` and `scripts: PASS`.
+`checker selftest: PASS`, `scanner selftest: PASS`, `web tests: PASS` and `scripts: PASS`.

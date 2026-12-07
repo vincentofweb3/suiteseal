@@ -37,10 +37,12 @@ must match `nym-<5 to 13 lowercase letters><3 digits>` and cost 0ugnot
 `[VERIFIED: live render of gno.land/r/sys/namereg/v0 on 2026-11-30]`. `nym-suiteseal001` was not
 taken, and registration was not paused `[VERIFIED: live qeval of IsNameTaken and IsPaused on
 2026-12-06]`. Anyone can still register it first `[UNKNOWN]`. If someone does, pick another `nym-`
-name and change `realm/gnomod.toml` and `web/config.js` to match.
+name and change `realm/gnomod.toml` to match, and set `NEXT_PUBLIC_SUITESEAL_REGISTRY` for the
+web app (step 8).
 
 The fallback needs no registration: publish under the deployer's own address,
-`GNO_PKGPATH=gno.land/r/<g1 address>/suiteseal`, and update `web/config.js` to that path.
+`GNO_PKGPATH=gno.land/r/<g1 address>/suiteseal`, and set `NEXT_PUBLIC_SUITESEAL_REGISTRY` to that
+path.
 
 ## Runbook
 
@@ -135,20 +137,39 @@ registry for the realm's own seal through `vm/qrender`, downloads the realm's so
 `vm/qfile`, and shows whether the seal's source hash matches. Exit status 0 means sealed and
 matching. `scripts/verify-onchain.sh gno.land/p/nt/avl/v0` does the same for any package.
 
-### 8. Host the web app
+### 8. Host the web app on Vercel
 
-The web app is static files in `web/`, with no build step.
+The web app in `web/` is a Next.js 16 app. It renders pages on the server from the chain, so it
+needs a Node host; Vercel runs it with no extra configuration `[ASSUMPTION]`: the project has not
+been imported yet.
 
-1. Make the repository public on GitHub.
-2. Settings → Pages → Source: **GitHub Actions**. `.github/workflows/pages.yml` publishes `web/`
-   on every push to `main` `[ASSUMPTION]`: the workflow has not run yet.
-3. The site lands at `https://<user>.github.io/<repo>/`. Put that URL and the repository URL into
-   `web/config.js` (`repo`), push, then point the realm's home page at it:
+1. On vercel.com, **Add New → Project**, import the GitHub repository.
+2. Set **Root Directory** to `web`. The framework preset is detected as Next.js; keep the default
+   build command (`next build`) and install command (`npm install`).
+3. Environment variables are optional. Every one has a default for Onyx:
+
+   | Variable | Default |
+   |---|---|
+   | `NEXT_PUBLIC_SITE_URL` | the Vercel production URL; set it once you know the final domain, for badges and share links |
+   | `NEXT_PUBLIC_SUITESEAL_REGISTRY` | `gno.land/r/nym-suiteseal001/v0` |
+   | `NEXT_PUBLIC_SUITESEAL_RPC` | `https://rpc.onyx.testnets.gno.land:443` |
+   | `NEXT_PUBLIC_SUITESEAL_GNOWEB` | `https://onyx.testnets.gno.land` |
+   | `NEXT_PUBLIC_SUITESEAL_CHAIN_ID` | `onyx-1` |
+   | `NEXT_PUBLIC_SUITESEAL_REPO` | `https://github.com/vincentofweb3/suiteseal` |
+   | `SUITESEAL_SCAN_URL` | `<repo>/releases/download/scan-latest/latest.json` |
+
+   None of them is a secret; the app holds no key and signs nothing on the server.
+4. Deploy. Every push to `main` redeploys. The scan workflow publishes to a release instead of
+   pushing a commit, so it does not trigger builds.
+5. Point the realm's home page at the app:
 
 ```bash
-GNO_KEY_NAME=suiteseal-deployer SUITESEAL_HOMEPAGE=https://<user>.github.io/<repo>/ \
+GNO_KEY_NAME=suiteseal-deployer SUITESEAL_HOMEPAGE=https://<your-app>.vercel.app \
   scripts/deploy.sh --skip-publish --skip-seal --skip-tests
 ```
+
+6. Start the first testnet scan: **Actions → Testnet scan → Run workflow**. It then runs every day
+   at 03:17 UTC. `/health` shows "No scan has been published yet" until the first run finishes.
 
 ### 9. Seed the registry honestly
 

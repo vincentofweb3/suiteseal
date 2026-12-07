@@ -1,0 +1,93 @@
+name: Testnet scan
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Re-run every package instead of reusing stable results
+        type: boolean
+        default: false
+      prefixes:
+        description: Space-separated path prefixes (empty means gno.land/p/ and gno.land/r/)
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testnet-scan
+  cancel-in-progress: false
+
+env:
+  SHARDS: "12"
+
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: tools
+          key: gno-${{ runner.os }}-${{ hashFiles('scripts/install-gno.sh') }}
+      - run: test -x tools/bin/gno || ./scripts/install-gno.sh
+      - name: Download the previous scan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download scan-latest --pattern latest.json --dir previous || echo "no previous scan"
+      - name: Re-test this shard from the chain
+        env:
+          INDEX: ${{ matrix.index }}
+          FULL: ${{ inputs.full }}
+          PREFIXES: ${{ inputs.prefixes }}
+        run: |
+          args=(--shard "$INDEX/$SHARDS" --jobs 3 --timeout 300 --budget 14400 --progress --out "shard-$INDEX.json")
+          if [ -f previous/latest.json ]; then args+=(--previous previous/latest.json); fi
+          if [ "$FULL" = "true" ]; then args+=(--full); fi
+          for prefix in $PREFIXES; do args+=(--prefix "$prefix"); done
+          python3 tool/scan.py run "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.index }}
+          path: shard-${{ matrix.index }}.json
+          retention-days: 7
+
+  publish:
+    needs: shard
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the previous scan and history
+        run: gh release download scan-latest --pattern latest.json --pattern history.json --dir previous || echo "no previous scan"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: shards
+          merge-multiple: true
+      - name: Merge the shards
+        run: |
+          ls shards/*.json >/dev/null 2>&1 || { echo "no shard finished"; exit 1; }
+          args=()
+          if [ -f previous/latest.json ]; then args+=(--previous previous/latest.json); fi
+          if [ -f previous/history.json ]; then args+=(--history previous/history.json); fi
+          python3 tool/scan.py merge shards/*.json "${args[@]}" --history-out history.json --out latest.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Publish to the scan-latest release
+        run: |
+          if ! gh release view scan-latest >/dev/null 2>&1; then
+            gh release create scan-latest --title "Testnet scan" --latest=false \
+              --notes "Results of the scheduled SuiteSeal re-run of every package on the Gno.land testnet. Machine-readable, replaced on every run."
+          fi
+          gh release upload scan-latest latest.json history.json --clobber
