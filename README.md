@@ -16,7 +16,8 @@ workflow run 47775994818]`.
 
 | | |
 |---|---|
-| Registry realm | `gno.land/r/nym-suiteseal001/suiteseal/v0`: **published on Onyx** at block 1,695,002, transaction `BsAmU3yqLhRRlv5afig/AK9tr9W8MNhOLUrlUSCwNEk=` `[VERIFIED: gnokey output pasted by the user on 2026-12-07]`. Its self-seal is not recorded yet `[UNKNOWN]` |
+| Registry realm | `gno.land/r/nym-suiteseal001/suiteseal/v0`: **live on Onyx**, published at block 1,695,002 (`BsAmU3yqLhRRlv5afig/AK9tr9W8MNhOLUrlUSCwNEk=`) and **sealing itself as seal #1** at block 1,695,224 (`4n6qCvbsqo0IfqhvN0uhOxC1TDG/DaBplDZce8DRViw=`) `[VERIFIED: local file attestations/deployment.json; transactions looked up by hash on 2026-12-07]` |
+| Seal #1 | the realm's own 25 tests re-run from the chain's copy, source hash `2c4f5ae4d17472f132035745e0767152e8e548461ad272cef6863ca80dfe93ee`: https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0:seal/1 |
 | Live pages | https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0 `[VERIFIED: HTTP 200 and the rendered home page on 2026-12-07]` |
 | Web app | **https://suiteseal.vercel.app**, from [`web/`](web/): Next.js 16 on Vercel, every page rendered on request from the chain and the latest scan `[VERIFIED: https://suiteseal.vercel.app on 2026-12-07]` |
 | Testnet health | [`tool/scan.py`](tool/scan.py) run daily by [`scan.yml`](.github/workflows/scan.yml); results in the [`scan-latest`](https://github.com/vincentofweb3/suiteseal/releases/tag/scan-latest) release |
@@ -205,8 +206,10 @@ The script prints the transaction hashes and the gnoweb links, and writes
 The script reads only a key *name* from `GNO_KEY_NAME`. It refuses to run without one, and it
 refuses a value that looks like a mnemonic or a private key. It also refuses a keybase inside the
 repository, and it never prints the key name. [`docs/DEPLOY.md`](docs/DEPLOY.md) walks through
-funding, registering the `nym-suiteseal001` namespace and hosting the web app. Gas defaults have
-not been confirmed by a transaction yet `[UNKNOWN]`; `--estimate` simulates the publish first.
+funding, registering the `nym-suiteseal001` namespace and hosting the web app. The gas defaults
+come from the real deployment: the publish used 83,535,573 gas, `Seal` 8,660,132 and `SetHomepage`
+5,427,038 `[VERIFIED: local file attestations/deployment.json]`; `--estimate` simulates the publish
+first.
 
 ## Limits, stated plainly
 

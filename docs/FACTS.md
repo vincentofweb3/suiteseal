@@ -158,6 +158,10 @@ the date given, and their results can change.
   transaction `BsAmU3yqLhRRlv5afig/AK9tr9W8MNhOLUrlUSCwNEk=`, using 83,535,573 gas `[VERIFIED: gnokey output pasted by the user on 2026-12-07]`. Its 5 files hash to
   `2c4f5ae4d17472f132035745e0767152e8e548461ad272cef6863ca80dfe93ee`, and its 25 tests pass when
   re-run from the chain `[VERIFIED: local run of tool/suiteseal.py check on 2026-12-07]`.
+- The realm sealed itself as seal #1 at block 1,695,224 (`4n6qCvbsqo0IfqhvN0uhOxC1TDG/DaBplDZce8DRViw=`, 8,660,132 gas, 7,016 bytes),
+  and `SetHomepage` set https://suiteseal.vercel.app at block 1,695,228 (`S+tZsSJQo/GTYsIbxyFM+tg5cXdlE6Hd95FJNHM8z64=`, 5,427,038 gas)
+  `[VERIFIED: local file attestations/deployment.json; transactions looked up by hash on 2026-12-07]`. The realm holds 109,098 bytes, a deposit of 10,909,800ugnot `[VERIFIED: live vm/qstorage
+  query on 2026-12-07]`.
 - gnoweb serves the realm's home page at https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0 `[VERIFIED: HTTP 200 on 2026-12-07]`.
 - A block holds at most 3,000,000,000 gas and 1,000,000 bytes of transactions `[VERIFIED: live
   consensus_params query to https://rpc.onyx.testnets.gno.land:443 on 2026-12-07]`.
@@ -172,8 +176,8 @@ the date given, and their results can change.
 
 ## Unknown
 
+- The gas that `Confirm`, `Dispute` and `Request` need on Onyx `[UNKNOWN]`.
+- Whether anyone other than the deployer will confirm seal #1 `[UNKNOWN]`.
+
 - The gas and the storage deposit that publishing the registry (about 60 KB of source) needs
   `[UNKNOWN]`.
-- The gas that `Register`, `Seal`, `Confirm` and `SetHomepage` need on Onyx `[UNKNOWN]`.
-- Whether `nym-suiteseal001` is still free when a human registers it `[UNKNOWN]`.
-- The deployment link, the transaction hashes and the self-seal number `[UNKNOWN]`.

@@ -4,9 +4,9 @@
 
 The realm, the checker, the testnet scanner, the web app and the scripts work, and every offline
 check passes. The checker and the scanner have also run against live Onyx packages, and the web app
-has been built and served locally against the live chain. **The registry realm is published on Onyx**
-at `gno.land/r/nym-suiteseal001/suiteseal/v0`, block 1,695,002, transaction `BsAmU3yqLhRRlv5afig/AK9tr9W8MNhOLUrlUSCwNEk=`. Its self-seal
-and homepage link are not recorded yet `[UNKNOWN]`; see `docs/DEPLOY.md`.
+has been built and served locally against the live chain. **The registry realm is live on Onyx**
+at `gno.land/r/nym-suiteseal001/suiteseal/v0` and seals itself as seal #1, matching the chain's
+source; every transaction is in `attestations/deployment.json` and `docs/DEPLOY.md`.
 
 ## What changed on 2026-12-05 and 2026-12-06
 
@@ -160,24 +160,24 @@ The fixture timestamps are from 2009. Those screenshots are QA only and show no 
 
 ## What is NOT verified
 
-- **No seal yet.** The realm is published, but the self-seal and `SetHomepage` were not sent;
-  the self-seal number does not exist yet `[UNKNOWN]`.
+- **No independent confirmation yet.** Seal #1 is the deployer's own claim. It becomes evidence
+  only when another person's address confirms it `[UNKNOWN]`.
 - **Gas and deposit.** The first measurement came from registering the namespace: gnokey's
   simulation used 37,286,945 gas, far above the 5,000,000 the runbook suggested, and stopped
   before broadcasting; the account kept its 100 GNOT. Defaults were raised to 500,000,000 gas
-  (0.5 GNOT) for the publish and 100,000,000 (0.1 GNOT) per call, in `deploy.sh`, the CLI and
-  the web app. What the publish and `Seal` actually use is still `[UNKNOWN]`.
-- **Live branches of `deploy.sh`.** These were written against the v1.8.0 source and never run
-  against a node, because no funded key exists here:
-  - the preflight, `--estimate` and the broadcasts;
-  - the parsing of `OK!`, `TX HASH:` and `GAS USED:`;
-  - the re-test of the published realm and the seal-id lookup.
-  The lookup was run on its own against the undeployed path and returned an empty id.
+  (0.5 GNOT) for the publish and 100,000,000 (0.1 GNOT) per call. After the deployment measured
+  83,535,573 for the publish, 8,660,132 for `Seal` and 5,427,038 for `SetHomepage`, they settled at
+  200,000,000 and 30,000,000. `Confirm`, `Dispute` and `Request` have not been measured `[UNKNOWN]`.
+- **`deploy.sh` against a node.** The preflight, `--estimate`, the broadcasts, the parsing of
+  `TX HASH:` and `GAS USED:`, the seal-id lookup and the deployment record all ran on Onyx on
+  2026-12-07. The retry of the self-check was added afterwards and has run only on its first
+  attempt.
 - **Adena signing.** No wallet was available in the headless browser, so `AddEstablish`,
   `GetAccount` and `DoContract` were never called. The code follows the Adena documentation
   `[VERIFIED: https://docs.adena.app/integrations/transactions/sign-and-send-a-transaction.md]`.
-- **gnoweb pages beyond the home page.** https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0 renders the home page with its totals and
-  buttons. Seal, package and leaderboard pages have no data to show until the first seal.
+- **gnoweb.** https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0 renders the home page, `:seal/1` with its note, hash and a Confirm
+  link, the package page (`Sealed`, 25 tests) and the leaderboard with the deployer
+  `[VERIFIED: HTTP fetches on 2026-12-07]`.
 - **Scheduled scans.** Only the first, manual scan has run. Reuse of stable results by the
   daily schedule has been tested by the selftest, not yet by a second workflow run.
 - **Local-chain rehearsal skipped.** Downloading `gnodev` was blocked by this environment's

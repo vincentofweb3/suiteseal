@@ -4,9 +4,10 @@ Target length: about three and a half minutes. Use a terminal at 100 columns wit
 at 1280 px wide. Record from the repository root.
 
 Shots marked **local** were run in this repository on 2026-12-06 against the live Onyx RPC, and the
-output quoted here is what they printed. Shots marked `[UNKNOWN]` need the registry deployed
-first. Record them only after `scripts/deploy.sh` succeeds, and never show a hash or a transaction
-that `attestations/deployment.json` does not contain.
+output quoted here is what they printed. The registry is deployed and self-sealed since
+2026-12-07, so the on-chain shots can be recorded now. Shots still marked `[UNKNOWN]` need another
+person's confirmation. Never show a hash or a transaction that `attestations/deployment.json` or
+the chain does not contain.
 
 Before recording:
 
@@ -65,7 +66,7 @@ record; later scans will differ.
 Voice-over: "A scanner does this for every package on the testnet, every day, and keeps the
 evidence. Any package page shows it, and any README can carry it as a badge."
 
-## Shot 5: deploy, and SuiteSeal seals itself (1:45–2:10) `[UNKNOWN]`
+## Shot 5: deploy, and SuiteSeal seals itself (1:45–2:10)
 
 ```bash
 scripts/deploy.sh
@@ -73,11 +74,13 @@ scripts/deploy.sh
 
 Show steps 1 to 4: the local tests, the publish transaction, the re-run of the realm's tests from
 the chain copy, and the `Seal` transaction. End on the summary block with the gnoweb link, both
-`TX HASH` values and the self-seal number. Use only what the script printed.
+`TX HASH` values and the self-seal number. Use only what the script printed. The real run is
+recorded in `attestations/deployment.json`: seal #1 at block 1,695,224, `4n6qCvbsqo0IfqhvN0uhOxC1TDG/DaBplDZce8DRViw=`. The realm cannot
+be published twice, so show that record and `scripts/verify-onchain.sh` instead of re-running it.
 
-## Shot 6: the registry on gno.land (2:10–2:30) `[UNKNOWN]`
+## Shot 6: the registry on gno.land (2:10–2:30)
 
-Browser: the registry home on gnoweb. Show the totals table, *Recently sealed* with the self-seal,
+Browser: the registry home on gnoweb, https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0. Show the totals table, *Recently sealed* with the self-seal,
 then click through to the seal page: source hash, tests passed, sealer, the **Confirm** and
 **Dispute** buttons.
 
@@ -108,5 +111,5 @@ registry and refuse to depend on code nobody has independently verified."
 
 ## Closing card
 
-**SuiteSeal**: verified test seals for Gno.land packages. Show the gnoweb link and the repository
-URL. Both are `[UNKNOWN]` until deployment and publication.
+**SuiteSeal**: verified test seals for Gno.land packages. Show https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0,
+https://suiteseal.vercel.app and https://github.com/vincentofweb3/suiteseal.

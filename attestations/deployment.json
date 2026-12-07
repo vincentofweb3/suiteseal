@@ -1,6 +1,8 @@
 {
   "chain_id": "onyx-1",
   "deployer": "g1lahfatu8czeut3706drv7a63jrjxv0q57u9dr0",
+  "file_count": "5",
+  "homepage_tx_hash": "S+tZsSJQo/GTYsIbxyFM+tg5cXdlE6Hd95FJNHM8z64=",
   "namespace": "nym-suiteseal001",
   "namespace_gas_used": "37286945",
   "namespace_height": "1692361",
@@ -9,7 +11,14 @@
   "publish_gas_used": "83535573",
   "publish_height": "1695002",
   "publish_tx_hash": "BsAmU3yqLhRRlv5afig/AK9tr9W8MNhOLUrlUSCwNEk=",
-  "recorded_at": "2026-12-07T18:41:07+00:00",
+  "recorded_at": "2026-12-07T18:45:21+00:00",
   "remote": "https://rpc.onyx.testnets.gno.land:443",
+  "seal_gas_used": "8660132",
+  "seal_height": "1695224",
+  "seal_id": "1",
+  "seal_tx_hash": "4n6qCvbsqo0IfqhvN0uhOxC1TDG/DaBplDZce8DRViw=",
+  "source_hash": "2c4f5ae4d17472f132035745e0767152e8e548461ad272cef6863ca80dfe93ee",
+  "test_count": "25",
+  "toolchain": "gno v1.8.0",
   "web": "https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0"
 }

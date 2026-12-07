@@ -14,11 +14,11 @@ fi
 REMOTE="${GNO_REMOTE:-https://rpc.onyx.testnets.gno.land:443}"
 CHAIN_ID="${GNO_CHAIN_ID:-onyx-1}"
 PKGPATH="${GNO_PKGPATH:-$(sed -n 's/^module *= *"\(.*\)"$/\1/p' realm/gnomod.toml)}"
-ADDPKG_GAS_WANTED="${GNO_ADDPKG_GAS_WANTED:-500000000}"
-ADDPKG_GAS_FEE="${GNO_ADDPKG_GAS_FEE:-500000ugnot}"
+ADDPKG_GAS_WANTED="${GNO_ADDPKG_GAS_WANTED:-200000000}"
+ADDPKG_GAS_FEE="${GNO_ADDPKG_GAS_FEE:-200000ugnot}"
 ADDPKG_MAX_DEPOSIT="${GNO_ADDPKG_MAX_DEPOSIT:-}"
-CALL_GAS_WANTED="${GNO_CALL_GAS_WANTED:-100000000}"
-CALL_GAS_FEE="${GNO_CALL_GAS_FEE:-100000ugnot}"
+CALL_GAS_WANTED="${GNO_CALL_GAS_WANTED:-30000000}"
+CALL_GAS_FEE="${GNO_CALL_GAS_FEE:-30000ugnot}"
 SELF_CHECK_ATTEMPTS="${SUITESEAL_SELF_CHECK_ATTEMPTS:-4}"
 SELF_CHECK_DELAY="${SUITESEAL_SELF_CHECK_DELAY:-10}"
 NOTE="${SUITESEAL_NOTE:-self-seal at deployment}"
@@ -55,9 +55,9 @@ Environment (defaults in brackets):
   GNO_REMOTE              [https://rpc.onyx.testnets.gno.land:443]
   GNO_CHAIN_ID            [onyx-1]
   GNO_PKGPATH             [module in realm/gnomod.toml]
-  GNO_ADDPKG_GAS_WANTED   [500000000]    GNO_ADDPKG_GAS_FEE  [500000ugnot]
+  GNO_ADDPKG_GAS_WANTED   [200000000]    GNO_ADDPKG_GAS_FEE  [200000ugnot]
   GNO_ADDPKG_MAX_DEPOSIT  [chain default_deposit]
-  GNO_CALL_GAS_WANTED     [100000000]    GNO_CALL_GAS_FEE    [100000ugnot]
+  GNO_CALL_GAS_WANTED     [30000000]     GNO_CALL_GAS_FEE    [30000ugnot]
   SUITESEAL_NOTE          [self-seal at deployment]
   SUITESEAL_HOMEPAGE      [unset] https URL of the hosted web app
 EOF
@@ -469,7 +469,7 @@ dry_run() {
     compose_call SetHomepage "$HOMEPAGE"
     show_command "${CALL_COMMAND[@]}"
   fi
-  printf '\n  gas values are defaults that no transaction has confirmed yet; run --estimate to measure the publish call\n'
+  printf '\n  gas defaults come from the first deployment: the publish used 83.5M, Seal 8.7M, SetHomepage 5.4M\n'
 }
 
 main() {

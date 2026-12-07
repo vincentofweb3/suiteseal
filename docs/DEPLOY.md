@@ -1,11 +1,22 @@
 # Deploying SuiteSeal to the Gno testnet
 
-Status on 2026-12-07: **published, not yet sealed.** The namespace was registered at block
-1,692,361 and the realm published at block 1,695,002 (`BsAmU3yqLhRRlv5afig/AK9tr9W8MNhOLUrlUSCwNEk=`, 83,535,573 gas) `[VERIFIED: gnokey output pasted by the user on 2026-12-07]`.
-The self-check right after the publish ran before the node served the new realm and stopped; run a
-minute later, the chain's copy passed its 25 tests `[VERIFIED: local run on 2026-12-07]`.
-`deploy.sh` now retries that check. The seal and the homepage link are still to be sent with
-`scripts/deploy.sh --skip-publish`.
+Status on 2026-12-07: **deployed and self-sealed.** [VERIFIED: local file attestations/deployment.json; transactions looked up by hash on 2026-12-07]
+
+| Step | Block | Transaction | Gas used | Storage |
+|---|---|---|---|---|
+| Register `nym-suiteseal001` | 1,692,361 | `TZBQbp8B6Dm3FBQjWpWErYujkHv/YN/9v7UtJTialps=` | 37,286,945 | 2,383 bytes |
+| Publish the realm | 1,695,002 | `BsAmU3yqLhRRlv5afig/AK9tr9W8MNhOLUrlUSCwNEk=` | 83,535,573 | 102,044 bytes |
+| `Seal` (seal #1, 25 tests) | 1,695,224 | `4n6qCvbsqo0IfqhvN0uhOxC1TDG/DaBplDZce8DRViw=` | 8,660,132 | 7,016 bytes |
+| `SetHomepage` | 1,695,228 | `S+tZsSJQo/GTYsIbxyFM+tg5cXdlE6Hd95FJNHM8z64=` | 5,427,038 | 38 bytes |
+
+The realm holds 109,098 bytes, a deposit of 10,909,800ugnot `[VERIFIED: live vm/qstorage query on
+2026-12-07]`. The four transactions cost the deployer 11.9 GNOT of its 100, almost all of it storage.
+`scripts/verify-onchain.sh` reports seal #1 as matching the chain's source `[VERIFIED: local run on
+2026-12-07]`. The publish row's storage is the realm's total minus the two later calls.
+
+The self-check right after the publish ran before the node served the new realm and stopped; the
+seal and homepage were sent with `scripts/deploy.sh --skip-publish`, and `deploy.sh` now retries
+that check.
 
 The steps that need a password (registering the name, publishing, sealing) run in **your own
 terminal**. gnokey reads the password from the terminal, and the key never leaves
@@ -28,8 +39,8 @@ terminal**. gnokey reads the password from the terminal, and the key never leave
 | Faucet | `https://faucet.gno.land`; that it funds `onyx-1` is `[ASSUMPTION]` |
 
 For scale: `gno.land/p/nt/avl/v0` occupies 4594 bytes of storage on Onyx, a deposit of 459400ugnot
-`[VERIFIED: gnokey query vm/qstorage on 2026-12-06]`. The registry's own deposit is `[UNKNOWN]`
-until `--estimate` runs. Each seal and confirmation also locks a small deposit from its signer.
+`[VERIFIED: gnokey query vm/qstorage on 2026-12-06]`. The registry itself holds 109,098 bytes, a deposit of
+10,909,800ugnot `[VERIFIED: live vm/qstorage query on 2026-12-07]`. Each seal and confirmation also locks a small deposit from its signer.
 
 Everything is overridable: `GNO_REMOTE`, `GNO_CHAIN_ID`, `GNO_PKGPATH`.
 

@@ -37,8 +37,8 @@ const config = {
   gnoweb: "https://onyx.testnets.gno.land",
   chainId: "onyx-1",
   registry: "gno.land/r/nym-suiteseal001/suiteseal/v0",
-  gasWanted: "100000000",
-  gasFee: "100000ugnot",
+  gasWanted: "30000000",
+  gasFee: "30000ugnot",
 };
 
 test("one empty file matches the pinned vector", async () => {
