@@ -16,8 +16,8 @@ workflow run 47775994818]`.
 
 | | |
 |---|---|
-| Registry realm | `gno.land/r/nym-suiteseal001/suiteseal/v0`: **not deployed yet** `[UNKNOWN]` until the deployment in [`docs/DEPLOY.md`](docs/DEPLOY.md) runs |
-| Live pages | `https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0` once deployed `[UNKNOWN]` |
+| Registry realm | `gno.land/r/nym-suiteseal001/suiteseal/v0`: **published on Onyx** at block 1,695,002, transaction `BsAmU3yqLhRRlv5afig/AK9tr9W8MNhOLUrlUSCwNEk=` `[VERIFIED: gnokey output pasted by the user on 2026-12-07]`. Its self-seal is not recorded yet `[UNKNOWN]` |
+| Live pages | https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0 `[VERIFIED: HTTP 200 and the rendered home page on 2026-12-07]` |
 | Web app | **https://suiteseal.vercel.app**, from [`web/`](web/): Next.js 16 on Vercel, every page rendered on request from the chain and the latest scan `[VERIFIED: https://suiteseal.vercel.app on 2026-12-07]` |
 | Testnet health | [`tool/scan.py`](tool/scan.py) run daily by [`scan.yml`](.github/workflows/scan.yml); results in the [`scan-latest`](https://github.com/vincentofweb3/suiteseal/releases/tag/scan-latest) release |
 | Network | Gno.land testnet Onyx, chain id `onyx-1` `[VERIFIED: gnoconnect meta tags served by https://onyx.testnets.gno.land on 2026-12-06]` |

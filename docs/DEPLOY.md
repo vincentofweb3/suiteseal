@@ -1,7 +1,11 @@
 # Deploying SuiteSeal to the Gno testnet
 
-Status on 2026-12-06: **not deployed.** No transaction has been signed or broadcast from this
-repository, and the gas values below have not been confirmed by a real transaction `[UNKNOWN]`.
+Status on 2026-12-07: **published, not yet sealed.** The namespace was registered at block
+1,692,361 and the realm published at block 1,695,002 (`BsAmU3yqLhRRlv5afig/AK9tr9W8MNhOLUrlUSCwNEk=`, 83,535,573 gas) `[VERIFIED: gnokey output pasted by the user on 2026-12-07]`.
+The self-check right after the publish ran before the node served the new realm and stopped; run a
+minute later, the chain's copy passed its 25 tests `[VERIFIED: local run on 2026-12-07]`.
+`deploy.sh` now retries that check. The seal and the homepage link are still to be sent with
+`scripts/deploy.sh --skip-publish`.
 
 The steps that need a password (registering the name, publishing, sealing) run in **your own
 terminal**. gnokey reads the password from the terminal, and the key never leaves

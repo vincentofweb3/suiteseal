@@ -154,6 +154,11 @@ the date given, and their results can change.
   last path element before `/vN`: `gno.land/r/nym-suiteseal001/v0` with `package suiteseal` failed,
   and the simulated publish used 1,231,380 gas before that check `[VERIFIED: gnokey output pasted by
   the user on 2026-12-07]`.
+- The registry realm was published at `gno.land/r/nym-suiteseal001/suiteseal/v0`, block 1,695,002,
+  transaction `BsAmU3yqLhRRlv5afig/AK9tr9W8MNhOLUrlUSCwNEk=`, using 83,535,573 gas `[VERIFIED: gnokey output pasted by the user on 2026-12-07]`. Its 5 files hash to
+  `2c4f5ae4d17472f132035745e0767152e8e548461ad272cef6863ca80dfe93ee`, and its 25 tests pass when
+  re-run from the chain `[VERIFIED: local run of tool/suiteseal.py check on 2026-12-07]`.
+- gnoweb serves the realm's home page at https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0 `[VERIFIED: HTTP 200 on 2026-12-07]`.
 - A block holds at most 3,000,000,000 gas and 1,000,000 bytes of transactions `[VERIFIED: live
   consensus_params query to https://rpc.onyx.testnets.gno.land:443 on 2026-12-07]`.
 

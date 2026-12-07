@@ -4,9 +4,9 @@
 
 The realm, the checker, the testnet scanner, the web app and the scripts work, and every offline
 check passes. The checker and the scanner have also run against live Onyx packages, and the web app
-has been built and served locally against the live chain. **The registry realm is not deployed.** No
-transaction has been signed or broadcast, no transaction hash exists, and the gas parameters are
-unverified `[UNKNOWN]`. Deployment needs a human with a funded `onyx-1` key; see `docs/DEPLOY.md`.
+has been built and served locally against the live chain. **The registry realm is published on Onyx**
+at `gno.land/r/nym-suiteseal001/suiteseal/v0`, block 1,695,002, transaction `BsAmU3yqLhRRlv5afig/AK9tr9W8MNhOLUrlUSCwNEk=`. Its self-seal
+and homepage link are not recorded yet `[UNKNOWN]`; see `docs/DEPLOY.md`.
 
 ## What changed on 2026-12-05 and 2026-12-06
 
@@ -107,6 +107,13 @@ addresses confirm or dispute it.
   ends in the namespace. The realm moved to `gno.land/r/nym-suiteseal001/suiteseal/v0`, and
   `deploy.sh` now checks the rule offline; `scripts/check.sh` asserts that it rejects the old path.
   Nothing was published.
+- `scripts/deploy.sh` published the realm at block 1,695,002 (`BsAmU3yqLhRRlv5afig/AK9tr9W8MNhOLUrlUSCwNEk=`), using 83,535,573 of the
+  500,000,000 gas allowed. The re-test of the chain's copy ran immediately and failed because gno
+  could not yet download the new realm ("is not available"); the script also printed a Python
+  traceback while reading the empty report. Run again a minute later, the check fetched 5 files,
+  computed `2c4f5ae4d17472f132035745e0767152e8e548461ad272cef6863ca80dfe93ee` and passed 25 tests.
+  `deploy.sh` now retries the check up to 4 times, 10 seconds apart, stops at once if the tests
+  themselves fail, and no longer prints a traceback.
 
 ## Validation observed in this environment
 
@@ -153,8 +160,8 @@ The fixture timestamps are from 2009. Those screenshots are QA only and show no 
 
 ## What is NOT verified
 
-- **No deployment.** Nothing was published, sealed or broadcast. The deployment link, the
-  transaction hashes and the self-seal number do not exist `[UNKNOWN]`.
+- **No seal yet.** The realm is published, but the self-seal and `SetHomepage` were not sent;
+  the self-seal number does not exist yet `[UNKNOWN]`.
 - **Gas and deposit.** The first measurement came from registering the namespace: gnokey's
   simulation used 37,286,945 gas, far above the 5,000,000 the runbook suggested, and stopped
   before broadcasting; the account kept its 100 GNOT. Defaults were raised to 500,000,000 gas
@@ -169,8 +176,8 @@ The fixture timestamps are from 2009. Those screenshots are QA only and show no 
 - **Adena signing.** No wallet was available in the headless browser, so `AddEstablish`,
   `GetAccount` and `DoContract` were never called. The code follows the Adena documentation
   `[VERIFIED: https://docs.adena.app/integrations/transactions/sign-and-send-a-transaction.md]`.
-- **gnoweb rendering of the realm on a real node.** The realm's markdown was checked by tests and
-  by reading it. It was never served by gnoweb, because the realm is not deployed.
+- **gnoweb pages beyond the home page.** https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0 renders the home page with its totals and
+  buttons. Seal, package and leaderboard pages have no data to show until the first seal.
 - **Scheduled scans.** Only the first, manual scan has run. Reuse of stable results by the
   daily schedule has been tested by the selftest, not yet by a second workflow run.
 - **Local-chain rehearsal skipped.** Downloading `gnodev` was blocked by this environment's

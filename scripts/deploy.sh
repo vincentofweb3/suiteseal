@@ -19,6 +19,8 @@ ADDPKG_GAS_FEE="${GNO_ADDPKG_GAS_FEE:-500000ugnot}"
 ADDPKG_MAX_DEPOSIT="${GNO_ADDPKG_MAX_DEPOSIT:-}"
 CALL_GAS_WANTED="${GNO_CALL_GAS_WANTED:-100000000}"
 CALL_GAS_FEE="${GNO_CALL_GAS_FEE:-100000ugnot}"
+SELF_CHECK_ATTEMPTS="${SUITESEAL_SELF_CHECK_ATTEMPTS:-4}"
+SELF_CHECK_DELAY="${SUITESEAL_SELF_CHECK_DELAY:-10}"
 NOTE="${SUITESEAL_NOTE:-self-seal at deployment}"
 HOMEPAGE="${SUITESEAL_HOMEPAGE:-}"
 KEY_HOME="${GNOHOME:-${GNO_HOME:-}}"
@@ -333,13 +335,39 @@ web_link() {
   echo "https://$host/${PKGPATH#*/}${1:+:$1}"
 }
 
+report_stage() {
+  "$PYTHON" - "$1" 2>/dev/null <<'EOF' || echo none
+import json
+import sys
+
+try:
+    report = json.load(open(sys.argv[1], encoding="utf-8"))
+except (OSError, ValueError):
+    print("none")
+else:
+    print((report.get("tests") or {}).get("stage") or "none")
+EOF
+}
+
 self_check() {
-  local report="$WORKDIR/self-check.json" line
-  info "running" "python3 tool/suiteseal.py check --pkgpath $PKGPATH"
-  if ! "$PYTHON" tool/suiteseal.py check --pkgpath "$PKGPATH" --registry "$PKGPATH" --remote "$REMOTE" --chain-id "$CHAIN_ID" --note "$NOTE" --json >"$report"; then
-    "$PYTHON" -c 'import json,sys; r=json.load(open(sys.argv[1])); print(json.dumps(r["tests"], indent=2))' "$report" >&2 || true
-    die "the published realm's tests did not pass when re-run from the chain; it was published but not sealed"
-  fi
+  local report="$WORKDIR/self-check.json" line attempt stage
+  for attempt in $(seq 1 "$SELF_CHECK_ATTEMPTS"); do
+    info "running" "python3 tool/suiteseal.py check --pkgpath $PKGPATH (attempt $attempt of $SELF_CHECK_ATTEMPTS)"
+    if "$PYTHON" tool/suiteseal.py check --pkgpath "$PKGPATH" --registry "$PKGPATH" --remote "$REMOTE" --chain-id "$CHAIN_ID" --note "$NOTE" --json >"$report"; then
+      break
+    fi
+    stage="$(report_stage "$report")"
+    if [ "$stage" = "test" ]; then
+      "$PYTHON" -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))["tests"], indent=2))' "$report" >&2 2>/dev/null || true
+      die "the published realm's tests failed when re-run from the chain; it was published but not sealed"
+    fi
+    if [ "$attempt" -eq "$SELF_CHECK_ATTEMPTS" ]; then
+      die "the node did not serve the published realm after $SELF_CHECK_ATTEMPTS attempts; it was published but not sealed.
+       Rerun once it is readable: scripts/deploy.sh --skip-publish"
+    fi
+    info "waiting" "the node does not serve the new realm yet (stage: $stage); retrying in ${SELF_CHECK_DELAY}s"
+    sleep "$SELF_CHECK_DELAY"
+  done
   SELF=()
   while IFS= read -r line; do SELF+=("$line"); done < <("$PYTHON" - "$report" <<'EOF'
 import json
