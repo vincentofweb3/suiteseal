@@ -1409,10 +1409,16 @@ pre {
 }
 
 .detail-cell {
-  max-width: 360px;
+  max-width: 280px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.table td.pkg-cell {
+  max-width: 400px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .pager {
@@ -1541,5 +1547,21 @@ pre {
 @media (max-width: 520px) {
   .health-legend {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .col-wide {
+    display: none;
+  }
+
+  .table td.pkg-cell {
+    max-width: none;
+    min-width: 180px;
+  }
+
+  .table th,
+  .table td {
+    padding: 10px 14px;
   }
 }

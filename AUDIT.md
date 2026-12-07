@@ -97,6 +97,9 @@ addresses confirm or dispute it.
 | `python3 tool/scan.py selftest` | `scan selftest: PASS` |
 | `python3 tool/scan.py run --prefix gno.land/p/nt/` | 31 packages: 28 pass, 2 no tests, 1 timeout (`bptree/v0`), 780 tests passed |
 | `python3 tool/scan.py list --count` | `gno.land/p/ 900`, `gno.land/r/ 2442` |
+| GitHub Actions `Check`, run 47775801142 | `check` and `web` jobs green: realm tests, selftests, 12 web tests, typecheck, `next build` |
+| GitHub Actions `Testnet scan`, run 47775994818 | 12 shards and `publish` green; `merged 12 shards: 3346 packages · pass 1676 · fail 87 · no_tests 1555 · error 28 · timeout 0 · pending 0 · 20631 tests passed`; `latest.json` 1,029,937 bytes and `history.json` uploaded to the `scan-latest` release |
+| `next start` reading the published release (no local file) | `/api/health` returned the same summary; `/health?result=fail` listed 87 results; a failing package page and the scan badge rendered |
 | root `./scripts/validate.sh` | `04-suiteseal-gnoland PASS selftest+realm+fmt`; exit 0 |
 | `python3 tool/suiteseal.py check --pkgpath gno.land/p/nt/grc20/v0` | 12 files, 7 test files, `✔ 19 passed in 29.1s`, hash `c758842c…a59a88`, plan `SEAL`, registry `not deployed on this network yet` |
 | `python3 tool/suiteseal.py check --pkgpath gno.land/p/nt/avl/v0` | 10 files, 5 test files, 82 passed, hash `919bd770…4e897a7473` |
@@ -136,8 +139,8 @@ The fixture timestamps are from 2009. Those screenshots are QA only and show no 
   `[VERIFIED: https://docs.adena.app/integrations/transactions/sign-and-send-a-transaction.md]`.
 - **gnoweb rendering of the realm on a real node.** The realm's markdown was checked by tests and
   by reading it. It was never served by gnoweb, because the realm is not deployed.
-- **GitHub workflows.** `check.yml` and `scan.yml` have not run yet. A full testnet scan has
-  never run, so its duration and results are unknown `[UNKNOWN]`.
+- **Scheduled scans.** Only the first, manual scan has run. Reuse of stable results by the
+  daily schedule has been tested by the selftest, not yet by a second workflow run.
 - **Vercel.** The app has not been deployed; its URL does not exist yet `[UNKNOWN]`.
 - **Local-chain rehearsal skipped.** Downloading `gnodev` was blocked by this environment's
   permission classifier.

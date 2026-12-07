@@ -73,8 +73,8 @@ export default async function HealthPage({ searchParams }: Props) {
           ) : null}
         </article>
         <p className="muted small">
-          A failure means <code>gno test</code> failed on the chain&apos;s copy with {scan.toolchain}. It can come from the package, from a dependency, or from a toolchain
-          difference with the chain. The detail shows the last lines of the output so anyone can check. Results are evidence for verifiers, not seals.
+          A failure means <code>gno test</code> failed on the chain&apos;s copy with {scan.toolchain}. It can come from the package, from a dependency, from a copy of a package
+          whose tests expect its original path, or from a toolchain difference with the chain. The detail shows the last lines of the output so anyone can check. Results are evidence for verifiers, not seals.
         </p>
       </section>
 
@@ -128,9 +128,9 @@ export default async function HealthPage({ searchParams }: Props) {
                   <tr>
                     <th>Package</th>
                     <th>Result</th>
-                    <th className="num">Tests passed</th>
-                    <th className="num">Time</th>
-                    <th>Detail</th>
+                    <th className="num">Passed</th>
+                    <th className="num col-wide">Time</th>
+                    <th className="col-wide">Detail</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -138,7 +138,7 @@ export default async function HealthPage({ searchParams }: Props) {
                     const meta = scanResultOf(entry.result);
                     return (
                       <tr key={entry.pkg_path}>
-                        <td>
+                        <td className="pkg-cell">
                           <Link className="mono" href={`/pkg/${entry.pkg_path}`}>
                             {entry.pkg_path}
                           </Link>
@@ -147,8 +147,8 @@ export default async function HealthPage({ searchParams }: Props) {
                           <Badge tone={meta.tone} label={meta.label} title={meta.blurb} />
                         </td>
                         <td className="num">{entry.passed ?? 0}</td>
-                        <td className="num muted">{entry.seconds !== undefined ? `${entry.seconds}s` : "–"}</td>
-                        <td className="detail-cell">
+                        <td className="num muted col-wide">{entry.seconds !== undefined ? `${entry.seconds}s` : "–"}</td>
+                        <td className="detail-cell col-wide">
                           {entry.failed?.length ? <span className="mono small">{entry.failed.slice(0, 3).join(", ")}</span> : null}
                           {!entry.failed?.length && entry.detail ? <span className="muted small">{entry.detail.split("\n").pop()}</span> : null}
                         </td>

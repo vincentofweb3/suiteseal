@@ -9,16 +9,17 @@ a **seal**. Other people repeat the check and **confirm** the seal, or **dispute
 can import the registry and refuse to depend on code nobody has verified.
 
 A scheduled scanner does the same for **every** package on the testnet and publishes a health
-report, so the web app has something to say about any package, sealed or not. Onyx currently
-serves 900 packages under `gno.land/p/` and 2,442 realms under `gno.land/r/` `[VERIFIED: live
-vm/qpaths query to https://rpc.onyx.testnets.gno.land:443 on 2026-12-07]`.
+report, so the web app has something to say about any package, sealed or not. Its first run, on
+2026-12-07, re-tested all 3,346 packages on Onyx: 1,676 pass, 87 fail, 1,555 have no tests and 28
+do not resolve, with 20,631 tests passed `[VERIFIED: https://github.com/vincentofweb3/suiteseal/releases/tag/scan-latest,
+workflow run 47775994818]`.
 
 | | |
 |---|---|
 | Registry realm | `gno.land/r/nym-suiteseal001/v0`: **not deployed yet** `[UNKNOWN]` until the deployment in [`docs/DEPLOY.md`](docs/DEPLOY.md) runs |
 | Live pages | `https://onyx.testnets.gno.land/r/nym-suiteseal001/v0` once deployed `[UNKNOWN]` |
 | Web app | [`web/`](web/), Next.js 16, server-rendered from the chain on every visit; hosted on Vercel, URL `[UNKNOWN]` until the project is imported ([`docs/DEPLOY.md`](docs/DEPLOY.md), step 8) |
-| Testnet health | [`tool/scan.py`](tool/scan.py) run daily by [`scan.yml`](.github/workflows/scan.yml); the first full run has not happened yet `[UNKNOWN]` |
+| Testnet health | [`tool/scan.py`](tool/scan.py) run daily by [`scan.yml`](.github/workflows/scan.yml); results in the [`scan-latest`](https://github.com/vincentofweb3/suiteseal/releases/tag/scan-latest) release |
 | Network | Gno.land testnet Onyx, chain id `onyx-1` `[VERIFIED: gnoconnect meta tags served by https://onyx.testnets.gno.land on 2026-12-06]` |
 | Toolchain | gno v1.8.0 release binaries, checksum-verified `[VERIFIED: https://github.com/gnolang/gno/releases/tag/v1.8.0]` |
 | Checks | 25 realm tests, checker and scanner selftests, web unit tests, script checks: `./scripts/check.sh`; typecheck and production build of the web app in CI |
@@ -136,9 +137,22 @@ packages cannot change, so a stable result is reused on the next run and only ne
 tested. The GitHub Action splits the work into 12 shards, merges them and publishes
 `latest.json` and `history.json` to the `scan-latest` release, where the web app reads them.
 
-A local run over the 31 packages under `gno.land/p/nt/` gave 28 passing, 2 without tests and 1
-timeout (`gno.land/p/nt/bptree/v0`), with 780 tests passed in total `[VERIFIED: local
-run of tool/scan.py against onyx-1 on 2026-12-07]`.
+The first full run listed 3,346 packages (900 under `gno.land/p/`, 2,446 under `gno.land/r/`).
+Its 12 shards started at 07:57 UTC and the merged scan was finished at 08:01:32 UTC, because most
+packages are small and 1,555 have no tests at all `[VERIFIED: https://github.com/vincentofweb3/suiteseal/releases/tag/scan-latest]`.
+
+| Result | Packages |
+|---|---|
+| pass | 1,676 |
+| fail | 87 |
+| no tests | 1,555 |
+| unresolved (dependencies did not build) | 28 |
+| timeout | 0 |
+
+A failure is not always a bug in the code. Some are copies of a package deployed under another
+namespace whose tests still expect the original path: `gno.land/p/g1magld5ptgzaktqcexxq0pgq5lmdf0kz6re8hlv/txlink/v0`
+fails a string comparison against its own path `[VERIFIED: scan detail in latest.json, 2026-12-07]`.
+Every failing row links to the package page, which shows the last lines of the test output.
 
 ```bash
 python3 tool/scan.py run --prefix gno.land/p/nt/ --jobs 3 --progress --out scan.json

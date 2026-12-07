@@ -73,6 +73,14 @@ the date given, and their results can change.
 - `vm/qpaths` lists deployed paths by prefix and accepts `limit` up to 10000. On 2026-12-07 it
   returned 900 paths under `gno.land/p/` and 2,442 under `gno.land/r/` `[VERIFIED: live vm/qpaths
   query to https://rpc.onyx.testnets.gno.land:443 on 2026-12-07]`.
+- The first `Testnet scan` workflow run re-tested 3,346 packages from `onyx-1` with gno v1.8.0
+  in 12 shards: 1,676 pass, 87 fail, 1,555 have no tests, 28 do not resolve, 0 time out, and
+  20,631 tests passed. The merged scan was finished at 08:01:32 UTC, about 5 minutes after the
+  shards started `[VERIFIED: https://github.com/vincentofweb3/suiteseal/releases/tag/scan-latest,
+  workflow run 47775994818]`.
+- At least one failure comes from a copied package whose tests expect its original path:
+  `gno.land/p/g1magld5ptgzaktqcexxq0pgq5lmdf0kz6re8hlv/txlink/v0` `[VERIFIED: scan detail in
+  latest.json, 2026-12-07]`.
 - `tool/scan.py run --prefix gno.land/p/nt/` re-tested 31 packages from `onyx-1` with gno v1.8.0:
   28 pass, 2 have no tests, 1 timed out (`gno.land/p/nt/bptree/v0`), 780 tests passed. Single
   packages took from 2 to 55 seconds `[VERIFIED: local run on 2026-12-07]`.
@@ -133,8 +141,6 @@ the date given, and their results can change.
   requested funds `[ASSUMPTION]`.
 - Vercel builds `web/` with its Next.js preset once the Root Directory is set to `web`. The
   project has not been imported yet `[ASSUMPTION]`.
-- `.github/workflows/scan.yml` finishes a first full scan of about 3,300 packages within the
-  shard time limit. It has not run yet `[ASSUMPTION]`.
 - Imports of a package under test resolve through gno's loader and may come from the local
   `GNOROOT` copy rather than the chain `[ASSUMPTION]`.
 - Onyx may be reset or replaced, and its state with it `[ASSUMPTION]`.
@@ -147,4 +153,3 @@ the date given, and their results can change.
 - Whether `nym-suiteseal001` is still free when a human registers it `[UNKNOWN]`.
 - The deployment link, the transaction hashes and the self-seal number `[UNKNOWN]`.
 - The hosted web app URL `[UNKNOWN]`.
-- The results of a full testnet scan `[UNKNOWN]`.

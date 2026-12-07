@@ -58,8 +58,9 @@ fingerprint of the code that is on chain."
 
 Web app: `/health`. Show the bar and the totals, filter by **Failing**, open one failing package
 and its output tail on the package page. Then the **Badges** card on `/pkg/gno.land/p/nt/avl/v0`
-and its markdown. The numbers come from the latest `Testnet scan` run `[UNKNOWN]`; a local run
-over `gno.land/p/nt/` gave 28 passing, 2 without tests and 1 timeout on 2026-12-07.
+and its markdown. The first scan, on 2026-12-07, found 3,346 packages: 1,676 passing, 87
+failing, 1,555 without tests and 28 unresolved. Read the numbers off the page on the day you
+record; later scans will differ.
 
 Voice-over: "A scanner does this for every package on the testnet, every day, and keeps the
 evidence. Any package page shows it, and any README can carry it as a badge."
