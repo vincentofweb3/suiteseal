@@ -1,0 +1,11 @@
+tools/
+*.db
+.DS_Store
+node_modules/
+.next/
+.vercel/
+.env
+.env.*
+*.log
+__pycache__/
+coverage/

@@ -1,0 +1,124 @@
+# Facts
+
+Every external claim this project relies on, with its source. Paths under `tools/gnoroot/` come
+from the gno v1.8.0 source tarball that `scripts/install-gno.sh` downloads and checks against a
+pinned sha256. GitHub links point at the same v1.8.0 tag. Live queries were made against Onyx on
+the date given, and their results can change.
+
+## Verified
+
+### Toolchain
+
+- gno v1.8.0 ships `gno_*`, `gnokey_*`, `gnodev_*`, `gnoland_*` and `gnoweb_*` binaries with a
+  `CHECKSUMS.txt` `[VERIFIED: https://github.com/gnolang/gno/releases/tag/v1.8.0]`.
+- `gno_linux_amd64` and `gnokey_linux_amd64` matched `CHECKSUMS.txt` in this environment, and
+  `gno version` prints `gno version: v1.8.0` `[VERIFIED: local run of scripts/install-gno.sh, 2026-11-30]`.
+- The v1.8.0 source tarball from codeload had sha256
+  `8c02780c3978303bb52c01bd93e0f4f112c990eb73a07de688a9ed0403a81b74`, which
+  `scripts/install-gno.sh` pins `[VERIFIED: local download, 2026-11-30]`.
+- The release `gno` binary resolves stdlibs from `GNOROOT`. Without it, `gno test` fails with
+  `package encoding/hex is not in std` `[VERIFIED: local run, 2026-11-30]`.
+- `gno mod download` accepts `-remote-overrides gno.land=<rpc>`, which fetches imports from a
+  chain `[VERIFIED: https://github.com/gnolang/gno/blob/v1.8.0/gnovm/cmd/gno/mod.go]`.
+- gnokey reads its keybase home from `GNOHOME`, then `GNO_HOME`, then the user config directory
+  plus `gno` `[VERIFIED: https://github.com/gnolang/gno/blob/v1.8.0/gnovm/pkg/gnoenv/gnohome.go]`.
+- Packages are published with `gnokey maketx addpkg -pkgpath -pkgdir -gas-wanted -gas-fee
+  [-max-deposit]`; v1.8.0 has no `gno publish`
+  `[VERIFIED: https://github.com/gnolang/gno/blob/v1.8.0/gno.land/pkg/keyscli/addpkg.go]`.
+- `gnokey maketx call` takes one `-args` flag per argument
+  `[VERIFIED: https://github.com/gnolang/gno/blob/v1.8.0/gno.land/pkg/keyscli/call.go]`.
+- gnokey flags include `-simulate test|skip|only`, `-chainid` and `-remote`
+  `[VERIFIED: https://github.com/gnolang/gno/blob/v1.8.0/tm2/pkg/crypto/keys/client/maketx.go]`.
+- A successful gnokey transaction prints `OK!`, `GAS WANTED`, `GAS USED`, `HEIGHT`, `EVENTS`,
+  `INFO` and `TX HASH` in base64
+  `[VERIFIED: https://github.com/gnolang/gno/blob/v1.8.0/gno.land/pkg/keyscli/root.go]`.
+
+### The chain
+
+- Onyx, chain id `onyx-1`, RPC `https://rpc.onyx.testnets.gno.land:443`, is the current testnet
+  `[VERIFIED: https://raw.githubusercontent.com/gnolang/gno/master/docs/resources/gnoland-networks.md]`.
+  Its gnoweb pages carry `gnoconnect:rpc` and `gnoconnect:chainid` meta tags with those values
+  `[VERIFIED: live fetch of https://onyx.testnets.gno.land, 2026-12-06]`
+  `[VERIFIED: https://github.com/gnolang/gno/blob/v1.8.0/gno.land/pkg/gnoweb/components/layouts/head.html]`.
+- The RPC answers a browser preflight with `access-control-allow-origin: *`, so the web app can
+  query it directly `[VERIFIED: live CORS preflight, 2026-12-06]`.
+- `gnokey query auth/gasprice` returned `{"gas": "1000", "price": "1ugnot"}`
+  `[VERIFIED: live query, 2026-11-30]`.
+- `params/vm:p:storage_price` is `100ugnot` per byte and `params/vm:p:default_deposit` is
+  `100000000ugnot` `[VERIFIED: live gnokey query, 2026-12-06]`.
+- `vm/qstorage` reported 4594 bytes and a 459400ugnot deposit for `gno.land/p/nt/avl/v0`, and
+  30531 bytes for `gno.land/r/gnoland/blog` `[VERIFIED: live gnokey query, 2026-12-06]`.
+- Published packages keep their test files: `vm/qfile` on `gno.land/p/nt/avl/v0` lists
+  `node_test.gno`, `tree_test.gno` and three `z_*_filetest.gno` files. Re-running them from the
+  chain copy gave 82 passes, and `gno.land/p/nt/grc20/v0` gave 19
+  `[VERIFIED: local runs of tool/suiteseal.py check, 2026-12-06]`.
+- Namespace enforcement is on: `gno.land/r/sys/names.IsEnabled()` returns `true`
+  `[VERIFIED: live query, 2026-11-30]`. A key may publish under its own address, or under a name
+  `r/sys/users` maps to it
+  `[VERIFIED: local file tools/gnoroot/examples/gno.land/r/sys/names/verifier.gno]`.
+- Self-service names must match `nym-<5 to 13 lowercase letters><3 digits>` and cost 0ugnot
+  `[VERIFIED: live render of gno.land/r/sys/namereg/v0, 2026-11-30]`. `nym-suiteseal001` was
+  free and registration was not paused `[VERIFIED: live queries, 2026-12-06]`.
+- `gno.land/r/nym-suiteseal001/v0` does not exist on Onyx: the query answers
+  `package not found` `[VERIFIED: scripts/verify-onchain.sh, 2026-12-06]`.
+- JSON-RPC `abci_query` returns its result base64-encoded in `result.response.ResponseBase.Data`;
+  failures carry `ResponseBase.Error` and a `Log` `[VERIFIED: live queries, 2026-11-30]`.
+- The per-query gas budget defaults to 3,000,000,000
+  `[VERIFIED: https://github.com/gnolang/gno/blob/v1.8.0/gno.land/pkg/sdk/vm/keeper.go]`.
+- Every stored byte locks a storage deposit, and `-simulate only` estimates gas without
+  broadcasting `[VERIFIED: https://github.com/gnolang/gno/blob/v1.8.0/docs/resources/gas-fees.md]`.
+
+### Gno language and gnoweb
+
+- Inside a crossing function, `cur.Previous().Address()` identifies the caller
+  `[VERIFIED: https://github.com/gnolang/gno/blob/v1.8.0/docs/resources/gno-interrealm.md]`.
+- Realm tests are `func TestName(cur realm, t *testing.T)` and call crossing functions with
+  `cross(cur)`. `testing.SetRealm(testing.NewUserRealm(addr))` changes the caller only for the
+  frame that calls it `[VERIFIED: local runs of the realm tests, 2026-12-05]`.
+- A panic inside a `cross(cur)` call aborts the call, and the builtin `revive` recovers it in tests
+  `[VERIFIED: local runs of the realm tests, 2026-12-05]`.
+- `gno.land/p/nt/avl/v0` provides `avl.Tree`, and `gno.land/p/nt/testutils/v0` provides
+  `TestAddress` `[VERIFIED: local directory tools/gnoroot/examples/gno.land/p/nt]`.
+- gnoweb renders `<gno-button href="…" label="…" />` as a button and `> [!NOTE]` as an alert
+  `[VERIFIED: https://github.com/gnolang/gno/blob/v1.8.0/gno.land/pkg/gnoweb/markdown/ext_buttons.go]`
+  `[VERIFIED: https://github.com/gnolang/gno/blob/v1.8.0/gno.land/pkg/gnoweb/markdown/ext_alert.go]`.
+- A link of the form `/r/<path>$help&func=<F>&<arg>=<value>` opens gnoweb's prefilled call form
+  `[VERIFIED: live fetch of a $help page on https://onyx.testnets.gno.land, 2026-12-05]`.
+
+### Adena
+
+- `adena.AddEstablish`, `adena.GetAccount` and `adena.DoContract` with a `/vm.m_call` message are
+  the wallet's injected API for connecting and signing a realm call
+  `[VERIFIED: https://docs.adena.app/integrations/transactions/sign-and-send-a-transaction.md]`.
+
+### The event
+
+- Requirements: deploy and work on the Gno testnet with the deployment link, keep the code
+  public, ship a genuine Gno component, and provide a repository, a README, a demo video and a
+  short description `[VERIFIED: https://dorahacks.io/hackathon/gnome-tavern/detail]`.
+- Judging weights: technical quality 40%, user appeal 20%, creativity 20%, docs and demo 20%
+  `[VERIFIED: https://dorahacks.io/hackathon/gnome-tavern/detail]`.
+- Submissions close `2026-12-18 01:00` UTC
+  `[VERIFIED: https://dorahacks.io/hackathon/gnome-tavern/detail]`.
+- Project names must not use a "Gno" prefix or branding that implies an official connection, and
+  manipulated usage numbers are grounds for disqualification
+  `[VERIFIED: DoraHacks Gnome Tavern terms, as pasted by the user on 2026-12-06]`.
+
+## Assumptions
+
+- `https://faucet.gno.land` funds `onyx-1` addresses. It answered HTTP 200, but nothing here
+  requested funds `[ASSUMPTION]`.
+- `.github/workflows/pages.yml` publishes `web/` to GitHub Pages once Pages is set to GitHub
+  Actions. It has not run yet `[ASSUMPTION]`.
+- Imports of a package under test resolve through gno's loader and may come from the local
+  `GNOROOT` copy rather than the chain `[ASSUMPTION]`.
+- Onyx may be reset or replaced, and its state with it `[ASSUMPTION]`.
+
+## Unknown
+
+- The gas and the storage deposit that publishing the registry (about 60 KB of source) needs
+  `[UNKNOWN]`.
+- The gas that `Register`, `Seal`, `Confirm` and `SetHomepage` need on Onyx `[UNKNOWN]`.
+- Whether `nym-suiteseal001` is still free when a human registers it `[UNKNOWN]`.
+- The deployment link, the transaction hashes and the self-seal number `[UNKNOWN]`.
+- The hosted web app URL and the public repository URL `[UNKNOWN]`.

@@ -1,0 +1,187 @@
+# SuiteSeal
+
+**Verified test seals for packages deployed on Gno.land.**
+
+Every package on Gno.land is published with its test files, and the chain keeps them. Nobody checks
+that the deployed code still passes those tests. SuiteSeal does: it downloads a package straight
+from the chain, re-runs its tests against those exact bytes, and records the result on Gno.land as
+a **seal**. Other people repeat the check and **confirm** the seal, or **dispute** it. Any realm
+can import the registry and refuse to depend on code nobody has verified.
+
+| | |
+|---|---|
+| Registry realm | `gno.land/r/nym-suiteseal001/v0`: **not deployed yet** `[UNKNOWN]` until the deployment in [`docs/DEPLOY.md`](docs/DEPLOY.md) runs |
+| Live pages | `https://onyx.testnets.gno.land/r/nym-suiteseal001/v0` once deployed `[UNKNOWN]` |
+| Web app | [`web/`](web/), static, no build step; hosted URL `[UNKNOWN]` until GitHub Pages is enabled |
+| Network | Gno.land testnet Onyx, chain id `onyx-1` `[VERIFIED: gnoconnect meta tags served by https://onyx.testnets.gno.land on 2026-12-06]` |
+| Toolchain | gno v1.8.0 release binaries, checksum-verified `[VERIFIED: https://github.com/gnolang/gno/releases/tag/v1.8.0]` |
+| Checks | 25 realm tests, checker selftest, web core tests, script checks: `./scripts/check.sh` |
+
+## Why this matters
+
+- **Test files ship with the code.** `gno.land/p/nt/avl/v0` on Onyx stores `node_test.gno`,
+  `tree_test.gno` and three filetests next to its source `[VERIFIED: live vm/qfile query to
+  https://rpc.onyx.testnets.gno.land:443 on 2026-12-06]`. Anyone can run them, so nobody has to
+  take "tests pass" on trust.
+- **A repository is not the deployment.** The code a realm imports is the code on chain, not the
+  code in a GitHub repository its author controls. SuiteSeal only ever tests the chain's copy.
+- **One seal is a claim, two are evidence.** A confirmation is accepted on chain only when it
+  carries the same source hash and test count as the seal, and it must come from a different
+  address. Disputes that outweigh confirmations mark the package as disputed.
+- **It composes.** `IsConfirmed(pkgPath, n)` is a plain read function, so a realm can check a
+  dependency at `init` with no transaction.
+
+## Try it in two minutes
+
+```bash
+./scripts/install-gno.sh                                  # gno, gnokey and stdlibs, checksum-verified, into tools/
+python3 tool/suiteseal.py check --pkgpath gno.land/p/nt/grc20/v0
+```
+
+Real output, from this repository against Onyx `[VERIFIED: local run on 2026-12-06]`:
+
+```text
+SuiteSeal · check gno.land/p/nt/grc20/v0
+────────────────────────────────────────────────────────────────────────────
+  network        onyx-1 · https://rpc.onyx.testnets.gno.land:443
+  source         12 files from the chain · 7 test files · 54,419 bytes
+  source hash    c758842c3f63bf400ffb9708d607bf43558d7716655b2ca190c94721bea59a88
+  toolchain      gno v1.8.0
+  tests          ✔ 19 passed  in 29.1s
+  registry       registry realm is not deployed on this network yet
+
+  FILE                                      BYTES  SHA-256
+  caller_teller_sub_realm_filetest.gno      1,971  2c2403c3ba…ef2594 test
+  examples_test.gno                           635  1d82879e44…1b28e3 test
+  gnomod.toml                                 111  35358fd5a7…7fa373
+  token.gno                                10,801  b4aeec5598…2d4abe
+  token_test.gno                            9,804  0d63cf754d…33ae7b test
+  …                                                 (12 files in total)
+
+  next step      ✔ SEAL  nobody has sealed this source yet
+  in a browser   https://onyx.testnets.gno.land/r/nym-suiteseal001/v0$help&func=Seal&pkgPath=gno.land%2Fp%2Fnt%2Fgrc20%2Fv0&sourceHash=c758…&testCount=19&fileCount=12&note=
+                 opens the prefilled call on gnoweb; sign it with Adena
+  with gnokey    gnokey maketx call -pkgpath gno.land/r/nym-suiteseal001/v0 -func Seal -args gno.land/p/nt/grc20/v0 … "$GNO_KEY_NAME"
+```
+
+The checker chooses the next step itself. With no seal it plans a **Seal**. When an existing seal
+matches your hash and test count it plans a **Confirm**. When it does not match, or your tests
+fail, it plans a **Dispute** with the reason filled in.
+
+## Three ways to use it
+
+1. **On gno.land itself.** The registry realm renders its own pages: home, one page per package,
+   one per seal, open requests and a verifier leaderboard. Buttons on those pages open gnoweb's
+   transaction form, which Adena signs.
+2. **In the web app.** [`web/`](web/) fetches any package from the chain and computes its source
+   hash in the browser. It shows which seals match the bytes on chain right now. Requests,
+   confirmations, disputes and seals are signed with Adena `[VERIFIED: https://docs.adena.app/integrations/transactions/sign-and-send-a-transaction.md]`.
+   `make serve`, or `python3 -m http.server 8080 -d web` without make, runs it locally.
+3. **From another realm.**
+
+   ```go
+   import suiteseal "gno.land/r/nym-suiteseal001/v0"
+
+   func init() {
+       if !suiteseal.IsConfirmed("gno.land/p/nt/avl/v0", 1) {
+           panic("avl is not independently verified")
+       }
+   }
+   ```
+
+## How it works
+
+```text
+ chain ──vm/qfile──► every file of the package, tests included
+                         │
+                         ├──► gno test -v ──► N passed
+                         │
+                         └──► source hash = sha256( for each file, sorted by name:
+                                                     "<sha256 of file>  <name>\n" )
+                         │
+ first verifier ──Seal(pkgPath, sourceHash, toolchain, N, files, note)──► registry realm
+ other verifiers ──Confirm(id, sourceHash, toolchain, N, note)──────────► accepted only if hash and N match
+                 ──Dispute(id, reason)──────────────────────────────────► disputes > confirmations ⇒ disputed
+ anyone ─────────Request(pkgPath, note)─────────────────────────────────► open until the package is confirmed
+```
+
+The source hash format `suiteseal-src/1` is implemented twice, in [`tool/suiteseal.py`](tool/suiteseal.py)
+and [`web/core.js`](web/core.js). Both are tested against the same pinned vectors. On Onyx's
+`gno.land/p/nt/avl/v0`, the CLI and the browser both computed
+`919bd77079e779002564bf62c524f86683994602c1f711c8ff01df4e897a7473` `[VERIFIED: local run on 2026-12-06]`.
+
+## The realm API
+
+| Function | Kind | What it does |
+|---|---|---|
+| `Seal(cur, pkgPath, sourceHash, toolchain, testCount, fileCount, note) int` | transaction | records a seal; the same active source cannot be sealed twice |
+| `Confirm(cur, id, sourceHash, toolchain, testCount, note)` | transaction | another address reproduced it; rejected if the hash or the count differs |
+| `Dispute(cur, id, reason)` | transaction | another address could not reproduce it |
+| `Withdraw(cur, id)` | transaction | the sealer takes a seal back |
+| `Request(cur, pkgPath, note)` | transaction | asks verifiers to check a package; closes once it is confirmed |
+| `SetHomepage(cur, url)` | transaction | the publisher sets the web app link; the only admin action, it cannot touch seals |
+| `Status(pkgPath) string` | read | `unsealed`, `sealed`, `confirmed` or `disputed` |
+| `IsSealed(pkgPath) bool`, `IsConfirmed(pkgPath, n) bool` | read | gates for other realms |
+| `BestSeal(pkgPath)`, `GetSeal(id)`, `SealIDs(pkgPath)` | read | copies of the stored records |
+| `SealCount()`, `PackageCount()`, `OpenRequestCount()`, `ConfirmationCount()`, `DisputeCount()` | read | totals |
+| `Render(path)` | gnoweb | `""`, `seals`, `requests`, `verifiers`, `seal/<id>`, `pkg/<pkgpath>` and the JSON views `json`, `json/requests`, `json/seal/<id>`, `json/pkg/<pkgpath>` |
+
+The caller of every transaction is taken from `cur.Previous()`, so another realm cannot act in a
+user's name `[VERIFIED: local file tools/gnoroot/gnovm/stdlibs/chain/runtime/unsafe/unsafe.gno]`.
+Every input is validated: package paths, 64-character lowercase hex hashes, test counts from 1 to
+100000, and printable notes of at most 280 bytes. Text written by users is markdown-escaped before
+gnoweb renders it, and JSON is escaped for `<`, `>` and `&`. Tests cover each of these.
+
+## Deploy
+
+```bash
+GNO_KEY_NAME=suiteseal-deployer scripts/deploy.sh --dry-run    # prints every gnokey call
+GNO_KEY_NAME=suiteseal-deployer scripts/deploy.sh               # publish, re-test from the chain, self-seal
+scripts/verify-onchain.sh                                      # no key needed
+```
+
+`scripts/deploy.sh` first runs the realm tests and checks the deployer's balance and namespace
+permission. It then publishes `realm/`, downloads the published realm back from the chain, and
+re-runs its tests there. That result becomes the registry's first seal: **SuiteSeal seals itself**.
+The script prints the transaction hashes and the gnoweb links, and writes
+`attestations/deployment.json`.
+
+The script reads only a key *name* from `GNO_KEY_NAME`. It refuses to run without one, and it
+refuses a value that looks like a mnemonic or a private key. It also refuses a keybase inside the
+repository, and it never prints the key name. [`docs/DEPLOY.md`](docs/DEPLOY.md) walks through
+funding, registering the `nym-suiteseal001` namespace and hosting the web app. Gas defaults have
+not been confirmed by a transaction yet `[UNKNOWN]`; `--estimate` simulates the publish first.
+
+## Limits, stated plainly
+
+- **The chain cannot see a test run.** A seal reports what its sealer's `gno test` printed. The
+  registry enforces that confirmations agree on hash and count, and that they come from other
+  addresses. Trust grows with independent confirmations; a single seal is only a claim.
+- **Sybil confirmations are possible.** One person with several funded addresses can confirm their
+  own seal. The leaderboard and the public voter list make that visible, but nothing prevents it.
+- **Dependencies resolve the way `gno test` resolves them.** The package under test is always the
+  chain's copy. Its imports come from gno's loader, which may prefer a local `GNOROOT` copy
+  `[ASSUMPTION]`.
+- **Testnets are replaced.** Onyx may be reset, and seals on it would go with it `[ASSUMPTION]`.
+
+## Repository
+
+```text
+realm/suiteseal.gno        seals, confirmations, disputes, requests, the read API
+realm/render.gno           the gnoweb pages
+realm/json.gno             the JSON views used by the CLI and the web app
+realm/suiteseal_test.gno   25 realm tests
+tool/suiteseal.py          check, status, fetch, digest, selftest; Python standard library only
+web/                       the web app: index.html, app.js, core.js, style.css, config.js
+web/core.test.mjs          pinned-vector tests for the browser implementation
+scripts/install-gno.sh     gno, gnokey and the stdlibs, checksum-verified
+scripts/check.sh           every offline check
+scripts/deploy.sh          test, publish, re-test from the chain, self-seal; --dry-run, --estimate
+scripts/verify-onchain.sh  the registry's view of a package next to the chain's source
+docs/DEPLOY.md             the deployment runbook
+docs/DEMO.md               the video shot list
+docs/FACTS.md              every external claim with its source
+AUDIT.md                   what ran, what did not, and the risks
+```
+
+SuiteSeal is an independent community project. It is not run or endorsed by Gno.land.
