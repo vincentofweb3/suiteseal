@@ -72,6 +72,10 @@ if env -u GNO_KEY_NAME scripts/deploy.sh --dry-run --skip-tests >/dev/null 2>&1;
   echo "deploy.sh ran without GNO_KEY_NAME"
   scripts_ok=0
 fi
+if GNO_KEY_NAME=check-dry-run GNO_PKGPATH=gno.land/r/nym-suiteseal001/v0 scripts/deploy.sh --dry-run --skip-tests >/dev/null 2>&1; then
+  echo "deploy.sh accepted a path whose last element does not match the package name"
+  scripts_ok=0
+fi
 if [ "$scripts_ok" -eq 1 ]; then
   echo "scripts: PASS"
 else

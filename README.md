@@ -16,8 +16,8 @@ workflow run 47775994818]`.
 
 | | |
 |---|---|
-| Registry realm | `gno.land/r/nym-suiteseal001/v0`: **not deployed yet** `[UNKNOWN]` until the deployment in [`docs/DEPLOY.md`](docs/DEPLOY.md) runs |
-| Live pages | `https://onyx.testnets.gno.land/r/nym-suiteseal001/v0` once deployed `[UNKNOWN]` |
+| Registry realm | `gno.land/r/nym-suiteseal001/suiteseal/v0`: **not deployed yet** `[UNKNOWN]` until the deployment in [`docs/DEPLOY.md`](docs/DEPLOY.md) runs |
+| Live pages | `https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0` once deployed `[UNKNOWN]` |
 | Web app | **https://suiteseal.vercel.app**, from [`web/`](web/): Next.js 16 on Vercel, every page rendered on request from the chain and the latest scan `[VERIFIED: https://suiteseal.vercel.app on 2026-12-07]` |
 | Testnet health | [`tool/scan.py`](tool/scan.py) run daily by [`scan.yml`](.github/workflows/scan.yml); results in the [`scan-latest`](https://github.com/vincentofweb3/suiteseal/releases/tag/scan-latest) release |
 | Network | Gno.land testnet Onyx, chain id `onyx-1` `[VERIFIED: gnoconnect meta tags served by https://onyx.testnets.gno.land on 2026-12-06]` |
@@ -66,9 +66,9 @@ SuiteSeal · check gno.land/p/nt/grc20/v0
   …                                                 (12 files in total)
 
   next step      ✔ SEAL  nobody has sealed this source yet
-  in a browser   https://onyx.testnets.gno.land/r/nym-suiteseal001/v0$help&func=Seal&pkgPath=gno.land%2Fp%2Fnt%2Fgrc20%2Fv0&sourceHash=c758…&testCount=19&fileCount=12&note=
+  in a browser   https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0$help&func=Seal&pkgPath=gno.land%2Fp%2Fnt%2Fgrc20%2Fv0&sourceHash=c758…&testCount=19&fileCount=12&note=
                  opens the prefilled call on gnoweb; sign it with Adena
-  with gnokey    gnokey maketx call -pkgpath gno.land/r/nym-suiteseal001/v0 -func Seal -args gno.land/p/nt/grc20/v0 … "$GNO_KEY_NAME"
+  with gnokey    gnokey maketx call -pkgpath gno.land/r/nym-suiteseal001/suiteseal/v0 -func Seal -args gno.land/p/nt/grc20/v0 … "$GNO_KEY_NAME"
 ```
 
 The checker chooses the next step itself. With no seal it plans a **Seal**. When an existing seal
@@ -101,7 +101,7 @@ fail, it plans a **Dispute** with the reason filled in.
 4. **From another realm.**
 
    ```go
-   import suiteseal "gno.land/r/nym-suiteseal001/v0"
+   import suiteseal "gno.land/r/nym-suiteseal001/suiteseal/v0"
 
    func init() {
        if !suiteseal.IsConfirmed("gno.land/p/nt/avl/v0", 1) {

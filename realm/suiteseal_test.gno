@@ -385,7 +385,7 @@ func TestSetHomepageIsAdminOnly(cur realm, t *testing.T) {
 }
 
 func TestIsPkgPath(cur realm, t *testing.T) {
-	valid := []string{"gno.land/p/nt/avl/v0", "gno.land/r/nym-suiteseal001/v0", "gno.land/r/demo/foo_bar", "example.org/p/x/y"}
+	valid := []string{"gno.land/p/nt/avl/v0", "gno.land/r/nym-suiteseal001/suiteseal/v0", "gno.land/r/demo/foo_bar", "example.org/p/x/y"}
 	invalid := []string{"gno.land", "gno.land/p", "gno.land/p/", "gno.land//p/x", "/gno.land/p/x", "gno.land/p/x y", "gno.land/p/x?y", ".gno.land/p/x"}
 	for _, path := range valid {
 		if !isPkgPath(path) {

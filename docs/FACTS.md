@@ -59,7 +59,7 @@ the date given, and their results can change.
 - Self-service names must match `nym-<5 to 13 lowercase letters><3 digits>` and cost 0ugnot
   `[VERIFIED: live render of gno.land/r/sys/namereg/v0, 2026-11-30]`. `nym-suiteseal001` was
   free and registration was not paused `[VERIFIED: live queries, 2026-12-06]`.
-- `gno.land/r/nym-suiteseal001/v0` does not exist on Onyx: the query answers
+- `gno.land/r/nym-suiteseal001/suiteseal/v0` does not exist on Onyx: the query answers
   `package not found` `[VERIFIED: scripts/verify-onchain.sh, 2026-12-06]`.
 - JSON-RPC `abci_query` returns its result base64-encoded in `result.response.ResponseBase.Data`;
   failures carry `ResponseBase.Error` and a `Log` `[VERIFIED: live queries, 2026-11-30]`.
@@ -147,6 +147,13 @@ the date given, and their results can change.
 - `Register("nym-suiteseal001")` on `gno.land/r/sys/namereg/v0` used 37,286,945 gas in gnokey's
   simulation and would add 2,383 bytes of storage for 238,300ugnot `[VERIFIED: gnokey output
   pasted by the user on 2026-12-07]`.
+- `nym-suiteseal001` was registered to `g1lahfatu8czeut3706drv7a63jrjxv0q57u9dr0` at block
+  1,692,361, transaction `TZBQbp8B6Dm3FBQjWpWErYujkHv/YN/9v7UtJTialps=`, for 288,300ugnot in total
+  `[VERIFIED: gnokey output pasted by the user on 2026-12-07]`.
+- Onyx's VM reports `vm.version=v1.8.1-rc.1` and refuses a package whose name differs from the
+  last path element before `/vN`: `gno.land/r/nym-suiteseal001/v0` with `package suiteseal` failed,
+  and the simulated publish used 1,231,380 gas before that check `[VERIFIED: gnokey output pasted by
+  the user on 2026-12-07]`.
 - A block holds at most 3,000,000,000 gas and 1,000,000 bytes of transactions `[VERIFIED: live
   consensus_params query to https://rpc.onyx.testnets.gno.land:443 on 2026-12-07]`.
 

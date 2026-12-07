@@ -36,7 +36,7 @@ const config = {
   rpc: "https://rpc.onyx.testnets.gno.land:443",
   gnoweb: "https://onyx.testnets.gno.land",
   chainId: "onyx-1",
-  registry: "gno.land/r/nym-suiteseal001/v0",
+  registry: "gno.land/r/nym-suiteseal001/suiteseal/v0",
   gasWanted: "100000000",
   gasFee: "100000ugnot",
 };
@@ -71,7 +71,7 @@ test("a local directory hashes the same as the CLI digest", async (context) => {
 });
 
 test("package paths are validated like the realm does", () => {
-  for (const good of ["gno.land/p/nt/avl/v0", "gno.land/r/nym-suiteseal001/v0", "gno.land/r/demo/foo_bar"]) assert.ok(isPkgPath(good), good);
+  for (const good of ["gno.land/p/nt/avl/v0", "gno.land/r/nym-suiteseal001/suiteseal/v0", "gno.land/r/demo/foo_bar"]) assert.ok(isPkgPath(good), good);
   for (const bad of ["gno.land", "gno.land/x/y", "gno.land/p/", "Gno.land/p/x", "gno.land/p/x y", "https://gno.land/p/x", 42]) assert.ok(!isPkgPath(bad), String(bad));
 });
 
@@ -95,7 +95,7 @@ test("links and commands match the CLI", () => {
   assert.equal(webBaseFor(config.rpc), "https://onyx.testnets.gno.land");
   assert.equal(
     txLink(config, "Confirm", [["id", "3"], ["toolchain", "gno v1.8.0"]]),
-    "https://onyx.testnets.gno.land/r/nym-suiteseal001/v0$help&func=Confirm&id=3&toolchain=gno%20v1.8.0",
+    "https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0$help&func=Confirm&id=3&toolchain=gno%20v1.8.0",
   );
   assert.equal(sourceLink(config, "gno.land/r/gnoland/blog"), "https://onyx.testnets.gno.land/r/gnoland/blog$source");
   assert.equal(sourceLink(config, "gno.land/p/nt/avl/v0"), "https://onyx.testnets.gno.land/p/nt/avl/v0");

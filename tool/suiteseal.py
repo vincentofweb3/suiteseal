@@ -23,7 +23,7 @@ from typing import Any
 SOURCE_FORMAT = "suiteseal-src/1"
 DEFAULT_REMOTE = "https://rpc.onyx.testnets.gno.land:443"
 DEFAULT_CHAIN_ID = "onyx-1"
-FALLBACK_REGISTRY = "gno.land/r/nym-suiteseal001/v0"
+FALLBACK_REGISTRY = "gno.land/r/nym-suiteseal001/suiteseal/v0"
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 GNOMOD_PATH = PROJECT_ROOT / "realm" / "gnomod.toml"
 LOCAL_GNO = PROJECT_ROOT / "tools" / "bin" / "gno"
@@ -786,7 +786,7 @@ def selftest_checks() -> list[str]:
     expect(source_hash(files) == source_hash(dict(reversed(list(files.items())))), "source hash must not depend on dict order")
     expect(is_test_file("x_test.gno") and is_test_file("z_1_filetest.gno") and not is_test_file("x.gno"), "test file detection")
 
-    for good in ("gno.land/p/nt/avl/v0", "gno.land/r/nym-suiteseal001/v0", "gno.land/r/demo/foo_bar"):
+    for good in ("gno.land/p/nt/avl/v0", "gno.land/r/nym-suiteseal001/suiteseal/v0", "gno.land/r/demo/foo_bar"):
         expect(is_pkgpath(good), f"{good} should be a package path")
     for bad in ("gno.land", "gno.land/x/y", "gno.land/p/", "Gno.land/p/x", "gno.land/p/x y", "https://gno.land/p/x"):
         expect(not is_pkgpath(bad), f"{bad} should be rejected")
@@ -807,10 +807,10 @@ def selftest_checks() -> list[str]:
     expect(passed == ["TestA", "./z_0_filetest.gno"], f"parsed passes: {passed}")
     expect(failed == ["TestB"], f"parsed failures: {failed}")
 
-    network = Network(DEFAULT_REMOTE, DEFAULT_CHAIN_ID, "gno.land/r/nym-suiteseal001/v0")
+    network = Network(DEFAULT_REMOTE, DEFAULT_CHAIN_ID, "gno.land/r/nym-suiteseal001/suiteseal/v0")
     expect(network.web_base == "https://onyx.testnets.gno.land", "web base from the rpc host")
     link = tx_link(network, "Confirm", (("id", "3"), ("toolchain", "gno v1.8.0")))
-    expect(link == "https://onyx.testnets.gno.land/r/nym-suiteseal001/v0$help&func=Confirm&id=3&toolchain=gno%20v1.8.0", f"tx link: {link}")
+    expect(link == "https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0$help&func=Confirm&id=3&toolchain=gno%20v1.8.0", f"tx link: {link}")
     expect(tx_link(Network("http://127.0.0.1:26657", "dev", network.registry), "Seal", ()) is None, "no tx link without a gnoweb host")
     command = gnokey_command(network, "Seal", (("pkgPath", "gno.land/p/x/y"), ("note", "")))
     expect("-args gno.land/p/x/y -args ''" in command and command.endswith('"$GNO_KEY_NAME"'), f"gnokey command: {command}")

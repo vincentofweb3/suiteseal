@@ -19,7 +19,7 @@ export const config: SiteConfig = {
   chainId: process.env.NEXT_PUBLIC_SUITESEAL_CHAIN_ID || "onyx-1",
   rpc: process.env.NEXT_PUBLIC_SUITESEAL_RPC || "https://rpc.onyx.testnets.gno.land:443",
   gnoweb: process.env.NEXT_PUBLIC_SUITESEAL_GNOWEB || "https://onyx.testnets.gno.land",
-  registry: process.env.NEXT_PUBLIC_SUITESEAL_REGISTRY || "gno.land/r/nym-suiteseal001/v0",
+  registry: process.env.NEXT_PUBLIC_SUITESEAL_REGISTRY || "gno.land/r/nym-suiteseal001/suiteseal/v0",
   gasWanted: process.env.NEXT_PUBLIC_SUITESEAL_GAS_WANTED || "100000000",
   gasFee: process.env.NEXT_PUBLIC_SUITESEAL_GAS_FEE || "100000ugnot",
   repo: process.env.NEXT_PUBLIC_SUITESEAL_REPO || "https://github.com/vincentofweb3/suiteseal",

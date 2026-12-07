@@ -5,12 +5,14 @@
 - This project is ours. Everything under `realm/`, `tool/`, `web/`, `scripts/` and `docs/` is editable.
 - Never commit a private key, a seed phrase or a wallet file. `gnokey` keys stay outside the
   repository, and the toolchain download lands in `tools/bin/`, which is ignored.
-- The realm module path `gno.land/r/nym-suiteseal001/v0` is the deployment identity. It was
-  `gno.land/r/suiteseal/v0` until 2026-12-06 and changed because Onyx enforces namespaces, so an
-  ordinary key cannot publish there (`docs/DEPLOY.md`). The `registry` default in
-  `web/lib/config.ts` and `FALLBACK_REGISTRY` in `tool/suiteseal.py` carry the same path; the realm's own links follow
-  `cur.PkgPath()`. Changing it means changing the deployment, so do not change it
-  casually.
+- The realm module path `gno.land/r/nym-suiteseal001/suiteseal/v0` is the deployment identity.
+  It was `gno.land/r/suiteseal/v0` until 2026-12-06, because Onyx enforces namespaces, and
+  `gno.land/r/nym-suiteseal001/v0` until 2026-12-07, because Onyx's VM requires the package name
+  (`suiteseal`) to match the last path element before a `/vN` suffix (`docs/DEPLOY.md`).
+  `scripts/deploy.sh` checks that rule before anything else. The `registry` default in
+  `web/lib/config.ts` and `FALLBACK_REGISTRY` in `tool/suiteseal.py` carry the same path; the
+  realm's own links follow `cur.PkgPath()`. Changing it means changing the deployment, so do not
+  change it casually.
 
 ## Conventions
 

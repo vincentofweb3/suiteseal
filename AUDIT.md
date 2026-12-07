@@ -28,7 +28,7 @@ addresses confirm or dispute it.
   - gnoweb pages: home, seals, requests, verifiers, one page per seal and per package. They use
     gnoweb buttons and alerts, and `$help` transaction links that Adena signs.
   - JSON views escape `<`, `>`, `&`, control characters, U+2028 and U+2029.
-  - Module path changed to `gno.land/r/nym-suiteseal001/v0`. See `AGENTS.md` and
+  - Module path changed to `gno.land/r/nym-suiteseal001/v0`, later `…/suiteseal/v0` (below). See `AGENTS.md` and
     `docs/DEPLOY.md`.
 - **Checker** `tool/suiteseal.py` (standard library only), with commands `check`, `status`,
   `fetch`, `digest` and `selftest`:
@@ -97,6 +97,17 @@ addresses confirm or dispute it.
 - The navigation marks the current section, and every page was checked for overflow at 1280,
   768 and 390 pixels.
 
+## The first transactions, 2026-12-07
+
+- The namespace `nym-suiteseal001` is registered to the deployer, at block 1,692,361
+  (`TZBQbp8B6Dm3FBQjWpWErYujkHv/YN/9v7UtJTialps=`). The first attempt ran out of gas in gnokey's
+  simulation and broadcast nothing.
+- `scripts/deploy.sh --estimate` then failed in simulation: Onyx's VM (v1.8.1-rc.1) requires the
+  package name to match the last path element before `/vN`, and `gno.land/r/nym-suiteseal001/v0`
+  ends in the namespace. The realm moved to `gno.land/r/nym-suiteseal001/suiteseal/v0`, and
+  `deploy.sh` now checks the rule offline; `scripts/check.sh` asserts that it rejects the old path.
+  Nothing was published.
+
 ## Validation observed in this environment
 
 | Command | Result |
@@ -133,7 +144,7 @@ addresses confirm or dispute it.
 | `GNO_KEY_NAME="<12 words>"` and `GNO_KEY_NAME=<64 hex>` | refused, value not printed, exit 1 |
 | `GNOHOME=<repo>/realm GNO_KEY_NAME=demo scripts/deploy.sh --dry-run` | `the gnokey home … is inside this repository`, exit 1 |
 | `scripts/deploy.sh --bogus` | `unknown flag --bogus`, exit 1 |
-| `scripts/verify-onchain.sh` | `✘ QUERY FAILED  package not found: gno.land/r/nym-suiteseal001/v0`, exit 2 |
+| `scripts/verify-onchain.sh` | `✘ QUERY FAILED  package not found: gno.land/r/nym-suiteseal001/suiteseal/v0`, exit 2 |
 
 The web app's registry views (seal blocks, votes, requests, leaderboard, dialogs) were checked in
 headless Chromium at desktop and mobile widths. They ran against a local mock RPC that served JSON

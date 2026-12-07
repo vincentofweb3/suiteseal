@@ -229,6 +229,37 @@ show_command() {
   printf '  %s\n' "${rendered# }"
 }
 
+expected_package_name() {
+  local last="${1##*/}" rest="${1%/*}"
+  if [[ "$last" =~ ^v[0-9]+$ ]]; then
+    printf '%s\n' "${rest##*/}"
+  else
+    printf '%s\n' "$last"
+  fi
+}
+
+realm_package_name() {
+  local file
+  for file in realm/*.gno; do
+    case "$file" in
+      *_test.gno | *_filetest.gno) continue ;;
+    esac
+    sed -n 's/^package \([A-Za-z_][A-Za-z0-9_]*\).*/\1/p' "$file" | head -n 1
+    return
+  done
+}
+
+require_package_name_matches_path() {
+  local expected actual
+  expected="$(expected_package_name "$PKGPATH")"
+  actual="$(realm_package_name)"
+  if [ "$expected" != "$actual" ]; then
+    die "the realm declares package '$actual', but $PKGPATH needs the package name '$expected'.
+       The chain requires the package name to match the last path element, ignoring a /vN suffix.
+       Use a path such as gno.land/r/<namespace>/$actual/v0 in realm/gnomod.toml or GNO_PKGPATH."
+  fi
+}
+
 namespace_of() {
   echo "$1" | sed -n 's#^[^/]*/[rp]/\([^/]*\).*#\1#p'
 }
@@ -417,6 +448,7 @@ main() {
   parse_flags "$@"
   require_key_name
   require_keybase_outside_repo
+  require_package_name_matches_path
 
   step "SuiteSeal · deploy ($MODE)"
   info "network" "$CHAIN_ID via $REMOTE"

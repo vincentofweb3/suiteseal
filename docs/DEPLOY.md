@@ -31,14 +31,22 @@ Everything is overridable: `GNO_REMOTE`, `GNO_CHAIN_ID`, `GNO_PKGPATH`.
 
 ## The realm path
 
-`realm/gnomod.toml` declares `gno.land/r/nym-suiteseal001/v0`. Onyx enforces namespaces
+`realm/gnomod.toml` declares `gno.land/r/nym-suiteseal001/suiteseal/v0`. Onyx enforces namespaces
 `[VERIFIED: live qeval of gno.land/r/sys/names.IsEnabled() on 2026-11-30]`. Self-service names
 must match `nym-<5 to 13 lowercase letters><3 digits>` and cost 0ugnot
 `[VERIFIED: live render of gno.land/r/sys/namereg/v0 on 2026-11-30]`. `nym-suiteseal001` was not
 taken, and registration was not paused `[VERIFIED: live qeval of IsNameTaken and IsPaused on
-2026-12-06]`. Anyone can still register it first `[UNKNOWN]`. If someone does, pick another `nym-`
-name and change `realm/gnomod.toml` to match, and set `NEXT_PUBLIC_SUITESEAL_REGISTRY` for the
-web app (step 8).
+2026-12-06]`. It was registered to `g1lahfatu8czeut3706drv7a63jrjxv0q57u9dr0` at block 1,692,361,
+transaction `TZBQbp8B6Dm3FBQjWpWErYujkHv/YN/9v7UtJTialps=` `[VERIFIED: gnokey output pasted by the
+user on 2026-12-07]`.
+
+The package name must match the last path element, ignoring a `/vN` suffix. Onyx's VM
+(`v1.8.1-rc.1`) refused `gno.land/r/nym-suiteseal001/v0` with `package name "suiteseal" does not
+match path element "nym-suiteseal001"`, during a simulation that broadcast nothing `[VERIFIED: gnokey
+output pasted by the user on 2026-12-07]`. Local gno v1.8.0 does not run this check, so
+`scripts/deploy.sh` does it before anything else. Other packages follow the same layout, such as
+`gno.land/p/nym-moultest123/svg/v0`, which declares `package svg` `[VERIFIED: live vm/qfile query
+on 2026-12-07]`.
 
 The fallback needs no registration: publish under the deployer's own address,
 `GNO_PKGPATH=gno.land/r/<g1 address>/suiteseal`, and set `NEXT_PUBLIC_SUITESEAL_REGISTRY` to that
@@ -156,7 +164,7 @@ variables `[VERIFIED: https://suiteseal.vercel.app on 2026-12-07]`.
    | Variable | Default |
    |---|---|
    | `NEXT_PUBLIC_SITE_URL` | the Vercel production URL; set it once you know the final domain, for badges and share links |
-   | `NEXT_PUBLIC_SUITESEAL_REGISTRY` | `gno.land/r/nym-suiteseal001/v0` |
+   | `NEXT_PUBLIC_SUITESEAL_REGISTRY` | `gno.land/r/nym-suiteseal001/suiteseal/v0` |
    | `NEXT_PUBLIC_SUITESEAL_RPC` | `https://rpc.onyx.testnets.gno.land:443` |
    | `NEXT_PUBLIC_SUITESEAL_GNOWEB` | `https://onyx.testnets.gno.land` |
    | `NEXT_PUBLIC_SUITESEAL_CHAIN_ID` | `onyx-1` |
