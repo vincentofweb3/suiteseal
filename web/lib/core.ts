@@ -482,3 +482,110 @@ export function relativeTime(iso: string | null | undefined, now: number = Date.
   }
   return "just now";
 }
+
+export function isAddress(value: unknown): value is string {
+  return typeof value === "string" && /^g1[02-9ac-hj-np-z]{38}$/.test(value);
+}
+
+export function parseUgnot(coins: string | null | undefined): number {
+  let total = 0;
+  for (const part of String(coins || "").split(",")) {
+    const match = /^\s*(\d+)ugnot\s*$/.exec(part);
+    if (match) total += Number.parseInt(match[1], 10);
+  }
+  return total;
+}
+
+export function formatGnot(ugnot: number): string {
+  const gnot = ugnot / 1_000_000;
+  return `${gnot.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} GNOT`;
+}
+
+export function addressHue(address: string): number {
+  let hash = 0;
+  for (const char of String(address || "")) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return hash % 360;
+}
+
+export const RESULT_ORDER: ScanResult[] = ["fail", "error", "timeout", "pass", "no_tests"];
+export const PAGE_SIZE = 50;
+
+export type ScanSort = "result" | "passed" | "time" | "path";
+const SORTS: ScanSort[] = ["result", "passed", "time", "path"];
+
+export interface ScanQuery {
+  result: ScanResult | "all";
+  kind: "all" | "p" | "r";
+  q: string;
+  sort: ScanSort;
+  page: number;
+}
+
+export function parseScanQuery(params: Record<string, string | string[] | undefined>): ScanQuery {
+  const pick = (key: string) => {
+    const value = params[key];
+    return (Array.isArray(value) ? value[0] : value) ?? "";
+  };
+  const result = pick("result");
+  const kind = pick("kind");
+  const sort = pick("sort");
+  const page = Number.parseInt(pick("page"), 10);
+  return {
+    result: (RESULT_ORDER as string[]).includes(result) ? (result as ScanResult) : "all",
+    kind: kind === "p" || kind === "r" ? kind : "all",
+    q: pick("q").trim().toLowerCase().slice(0, 120),
+    sort: (SORTS as string[]).includes(sort) ? (sort as ScanSort) : "result",
+    page: Number.isInteger(page) && page > 0 ? page : 1,
+  };
+}
+
+export function healthHref(query: ScanQuery, change: Partial<ScanQuery>): string {
+  const next = { ...query, page: 1, ...change };
+  const params = new URLSearchParams();
+  if (next.result !== "all") params.set("result", next.result);
+  if (next.kind !== "all") params.set("kind", next.kind);
+  if (next.q.trim()) params.set("q", next.q.trim().toLowerCase());
+  if (next.sort !== "result") params.set("sort", next.sort);
+  if (next.page > 1) params.set("page", String(next.page));
+  const text = params.toString();
+  return text ? `/health?${text}` : "/health";
+}
+
+function byPath(left: ScanEntry, right: ScanEntry): number {
+  return left.pkg_path < right.pkg_path ? -1 : left.pkg_path > right.pkg_path ? 1 : 0;
+}
+
+export function filterScan(scan: Pick<ScanDocument, "packages">, query: ScanQuery) {
+  const matches = scan.packages.filter((entry) => {
+    if (query.result !== "all" && entry.result !== query.result) return false;
+    if (query.kind !== "all" && entry.pkg_path.split("/")[1] !== query.kind) return false;
+    if (query.q && !entry.pkg_path.includes(query.q)) return false;
+    return true;
+  });
+  matches.sort((left, right) => {
+    if (query.sort === "passed") return (right.passed ?? 0) - (left.passed ?? 0) || byPath(left, right);
+    if (query.sort === "time") return (right.seconds ?? 0) - (left.seconds ?? 0) || byPath(left, right);
+    if (query.sort === "path") return byPath(left, right);
+    return RESULT_ORDER.indexOf(left.result) - RESULT_ORDER.indexOf(right.result) || byPath(left, right);
+  });
+  const pages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
+  const page = Math.min(query.page, pages);
+  return { total: matches.length, page, pages, entries: matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) };
+}
+
+export function pageWindow(page: number, pages: number): Array<number | null> {
+  const wanted = new Set([1, pages, page - 1, page, page + 1].filter((value) => value >= 1 && value <= pages));
+  const sorted = [...wanted].sort((left, right) => left - right);
+  const out: Array<number | null> = [];
+  for (const value of sorted) {
+    const previous = out[out.length - 1];
+    if (typeof previous === "number" && value - previous > 1) out.push(null);
+    out.push(value);
+  }
+  return out;
+}
+
+export function isoFromUnix(seconds: number | null | undefined): string | null {
+  if (!seconds || !Number.isFinite(seconds)) return null;
+  return new Date(seconds * 1000).toISOString();
+}

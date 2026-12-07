@@ -96,6 +96,21 @@ addresses confirm or dispute it.
   before it is deployed), how it works, integration and a closing search.
 - The navigation marks the current section, and every page was checked for overflow at 1280,
   768 and 390 pixels.
+- **Interface pass after the deployment.**
+  - The **Connect Adena** button became **Connect wallet**. It opens a dialog that says what a
+    wallet is for, detects Adena, and links to its install page when it is missing. Once
+    connected, a menu shows the address, the balance from the new `/api/account/<address>` route
+    and the network; the connection is remembered and follows Adena's `changedAccount` and
+    `changedNetwork` events.
+  - The one-line footer became four link columns, a live line with the registry and scan totals
+    streamed behind `Suspense`, and the commit the site was built from.
+  - `/developers` gained an API playground, a badge builder and an in-page navigation that
+    follows the scroll.
+  - `/health` filters as you type, sorts by path, result, tests or time, and pages by number.
+  - `/seal/<id>` shows a history and the steps to confirm it.
+  - Every route has a loading skeleton; the stats count up; relative times tick.
+  - A registry watcher refreshes the open page when the chain changes.
+  - The recent-seals table no longer clips its last column.
 
 ## The first transactions, 2026-12-07
 
@@ -129,6 +144,8 @@ addresses confirm or dispute it.
 | `npx next build` after the landing rebuild | `/`, `/developers`, `/health`, `/pkg/[...path]`, `/seal/[id]` and every API route marked `ƒ` (dynamic) |
 | `next start` against live Onyx, headless Chromium | block height shown in the header (`#1,689,832`), 4 different spotlight packages in 4 loads, the closing search validated input and navigated, the current nav link marked, 0 px overflow on 6 pages at 1280, 768 and 390 px, no page errors |
 | `curl https://suiteseal.vercel.app/…` | `/`, `/health`, `/developers`, a package page, `/api/health` and a badge answered 200; badge markdown uses `https://suiteseal.vercel.app` |
+| `next start` after the interface pass, headless Chromium, light and dark | wallet dialog reports Adena "Not installed" (no extension in that browser); typing `moultest` in `/health` moved the URL to `?q=moultest` with 348 results and a sort click to `&sort=passed`; the playground returned 200 for `/api/pkg/gno.land/p/nt/avl/v0`, `/api/seal/1` and `/api/account/<deployer>` (`88.10 GNOT`, 4 transactions); the badge builder followed a typed path; 0 px overflow on 5 pages at 390 px; no page errors |
+| `npm test` in `web/` after the interface pass | 17 tests: 16 pass, 1 skipped; new tests cover wallet values, health query round trips, sorting and page windows |
 | `next start` with the p/nt scan file, every route by curl | pages 200 (404 for `/seal/99` and an unknown URL), API JSON with CORS, badges `image/svg+xml` with `s-maxage=300`, share images `image/png`, 400 and 404 JSON for bad input |
 | `python3 tool/scan.py selftest` | `scan selftest: PASS` |
 | `python3 tool/scan.py run --prefix gno.land/p/nt/` | 31 packages: 28 pass, 2 no tests, 1 timeout (`bptree/v0`), 780 tests passed |

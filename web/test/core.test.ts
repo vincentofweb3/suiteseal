@@ -19,6 +19,15 @@ import {
   percent,
   QueryError,
   relativeTime,
+  isAddress,
+  parseUgnot,
+  formatGnot,
+  addressHue,
+  filterScan,
+  healthHref,
+  pageWindow,
+  isoFromUnix,
+  parseScanQuery,
   scanResultOf,
   sourceHash,
   sourceLink,
@@ -143,4 +152,46 @@ test("relative times read naturally", () => {
   assert.equal(relativeTime("2026-12-07T13:00:00Z", now), "just now");
   assert.equal(relativeTime("not a date", now), "–");
   assert.equal(relativeTime(null, now), "–");
+});
+
+test("wallet values parse and format", () => {
+  assert.equal(isAddress("g1lahfatu8czeut3706drv7a63jrjxv0q57u9dr0"), true);
+  assert.equal(isAddress("g1lahfatu8czeut3706drv7a63jrjxv0q57u9dr"), false);
+  assert.equal(isAddress("g1LAHFATU8CZEUT3706DRV7A63JRJXV0Q57U9DR0"), false);
+  assert.equal(isAddress("cosmos1lahfatu8czeut3706drv7a63jrjxv0q57u9d"), false);
+  assert.equal(parseUgnot("88101900ugnot"), 88101900);
+  assert.equal(parseUgnot("5foo,100ugnot"), 100);
+  assert.equal(parseUgnot(""), 0);
+  assert.equal(parseUgnot(null), 0);
+  assert.equal(formatGnot(88101900), "88.10 GNOT");
+  assert.equal(formatGnot(0), "0.00 GNOT");
+  const hue = addressHue("g1lahfatu8czeut3706drv7a63jrjxv0q57u9dr0");
+  assert.ok(hue >= 0 && hue < 360);
+  assert.equal(hue, addressHue("g1lahfatu8czeut3706drv7a63jrjxv0q57u9dr0"));
+});
+
+test("health queries round-trip, sort and page", () => {
+  const query = parseScanQuery({ result: "fail", kind: "r", q: " AVL ", sort: "passed", page: "2" });
+  assert.deepEqual(query, { result: "fail", kind: "r", q: "avl", sort: "passed", page: 2 });
+  assert.equal(healthHref(query, {}), "/health?result=fail&kind=r&q=avl&sort=passed");
+  assert.equal(healthHref(query, { page: 3 }), "/health?result=fail&kind=r&q=avl&sort=passed&page=3");
+  assert.equal(healthHref(parseScanQuery({ sort: "nonsense", result: "bogus" }), {}), "/health");
+  const entry = (pkg_path: string, result: "pass" | "fail", passed: number, seconds: number) => ({ pkg_path, result, passed, seconds, scanned_at: "" });
+  const packages = [entry("gno.land/p/a", "pass", 5, 1), entry("gno.land/p/b", "fail", 9, 3), entry("gno.land/r/c", "pass", 20, 2)];
+  const base = parseScanQuery({});
+  assert.deepEqual(filterScan({ packages }, base).entries.map((e) => e.pkg_path), ["gno.land/p/b", "gno.land/p/a", "gno.land/r/c"]);
+  assert.deepEqual(filterScan({ packages }, { ...base, sort: "passed" }).entries.map((e) => e.passed), [20, 9, 5]);
+  assert.deepEqual(filterScan({ packages }, { ...base, sort: "time" }).entries.map((e) => e.seconds), [3, 2, 1]);
+  assert.equal(filterScan({ packages }, { ...base, kind: "r" }).total, 1);
+  assert.deepEqual(pageWindow(1, 1), [1]);
+  assert.deepEqual(pageWindow(1, 67), [1, 2, null, 67]);
+  assert.deepEqual(pageWindow(30, 67), [1, null, 29, 30, 31, null, 67]);
+  assert.deepEqual(pageWindow(3, 4), [1, 2, 3, 4]);
+});
+
+test("unix seconds become ISO times", () => {
+  assert.equal(isoFromUnix(1796669100), "2026-12-07T18:45:00.000Z");
+  assert.equal(isoFromUnix(0), null);
+  assert.equal(isoFromUnix(null), null);
+  assert.equal(isoFromUnix(Number.NaN), null);
 });

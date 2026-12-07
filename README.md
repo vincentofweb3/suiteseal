@@ -88,13 +88,25 @@ fail, it plans a **Dispute** with the reason filled in.
    - `/pkg/<path>`: any deployed package. The server downloads its files, computes the source
      hash and shows which seals match the bytes on chain right now. A button re-computes the
      hash in your own browser, so you do not have to trust the server.
-   - `/health`: the latest scan of every package, filterable by result, kind and path.
+   - `/seal/<id>`: one seal with its history (sealed, confirmed, disputed), the command that
+     reproduces it and the three steps to confirm it.
+   - `/health`: the latest scan of every package. The path filter updates as you type, the
+     columns sort, and `/` focuses the search.
+   - `/developers`: an API playground that sends real requests to this deployment and shows
+     the status, the time and the highlighted JSON, a badge builder with light and dark previews,
+     and the realm's read and write functions.
    - `/badge/<path>`: an SVG badge for a README, for the seal status or the scan result.
-   - `/api/pkg/<path>`, `/api/seal/<id>`, `/api/registry`, `/api/requests`, `/api/health`: the same
-     data as JSON, open to any origin.
-   - Requests, confirmations, disputes and seals are signed with Adena
-     `[VERIFIED: https://docs.adena.app/integrations/transactions/sign-and-send-a-transaction.md]`;
-     the page re-reads the registry as soon as the transaction is in.
+   - `/api/pkg/<path>`, `/api/seal/<id>`, `/api/registry`, `/api/requests`, `/api/health`,
+     `/api/status` and `/api/account/<address>`: the same data as JSON, open to any origin.
+   - **Connect wallet** explains what a wallet is for before asking for one: browsing needs none,
+     and Adena, the browser wallet for Gno.land, only signs seals, confirmations, disputes and
+     requests `[VERIFIED: https://docs.adena.app/integrations/transactions/sign-and-send-a-transaction.md]`.
+     Once connected it shows the address, the GNOT balance and the network, and follows account
+     and network switches in Adena
+     `[VERIFIED: https://docs.adena.app/integrations/detect-events/detect-an-account-change.md]`.
+   - The app watches the registry every 20 seconds while the tab is visible. When a seal,
+     confirmation, dispute or request lands on chain, from anyone, the open page re-renders and
+     says what changed.
 
    `make web-install && make serve` runs it on http://127.0.0.1:3000.
 3. **In a README.** `[![SuiteSeal](https://suiteseal.vercel.app/badge/gno.land/p/nt/avl/v0)](https://suiteseal.vercel.app/pkg/gno.land/p/nt/avl/v0)`

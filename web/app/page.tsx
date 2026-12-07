@@ -4,21 +4,22 @@ import { BadgeEmbed } from "@/components/BadgeEmbed";
 import { CodeBlock } from "@/components/CodeBlock";
 import { HealthBar } from "@/components/HealthBar";
 import { Notice } from "@/components/Notice";
+import { CountUp } from "@/components/CountUp";
 import { SealTable } from "@/components/SealTable";
 import { SearchBox } from "@/components/SearchBox";
 import { pickSpotlight, Spotlight } from "@/components/Spotlight";
 import { getPackageState, getRequests, getSummary, type Loaded } from "@/lib/chain";
 import { config } from "@/lib/config";
-import { percent, plural, relativeTime, shortAddress, type PackageState, type ScanDocument, type ScanEntry } from "@/lib/core";
+import { plural, relativeTime, shortAddress, type PackageState, type ScanDocument, type ScanEntry } from "@/lib/core";
 import { getScan } from "@/lib/scan";
 
 const LIST_SIZE = 6;
 const FALLBACK_EXAMPLE = "gno.land/p/nt/avl/v0";
 
-function Stat({ value, label, caption }: { value: string | null; label: string; caption: string }) {
+function Stat({ value, label, caption, decimals = 0, suffix = "" }: { value: number | null; label: string; caption: string; decimals?: number; suffix?: string }) {
   return (
     <div className="stat">
-      <span className="stat-value">{value ?? "–"}</span>
+      <span className="stat-value">{value === null ? "–" : <CountUp value={value} decimals={decimals} suffix={suffix} />}</span>
       <span className="stat-label">{label}</span>
       <span className="stat-caption">{caption}</span>
     </div>
@@ -117,22 +118,24 @@ export default async function HomePage() {
 
       <section className="stats" aria-label="Totals">
         <Stat
-          value={scan ? scan.summary.total.toLocaleString("en-US") : null}
+          value={scan ? scan.summary.total : null}
           label="Packages re-tested"
           caption={scan ? `from ${scan.chain_id}, ${relativeTime(scan.finished_at)}` : pending}
         />
         <Stat
-          value={scan ? scan.summary.tests_passed.toLocaleString("en-US") : null}
+          value={scan ? scan.summary.tests_passed : null}
           label="Tests passing"
           caption={scan ? `in ${plural(scan.summary.pass, "package")}` : pending}
         />
         <Stat
-          value={scan && tested ? percent(scan.summary.pass, tested) : null}
+          value={scan && tested ? Math.round((scan.summary.pass / tested) * 1000) / 10 : null}
+          decimals={1}
+          suffix="%"
           label="Pass rate"
           caption={scan ? `of ${plural(tested, "package")} with tests` : pending}
         />
         <Stat
-          value={registry ? registry.seals.toLocaleString("en-US") : null}
+          value={registry ? registry.seals : null}
           label="Seals on chain"
           caption={registry ? plural(registry.confirmations, "confirmation") : summary.ok || summary.missing ? "registry going live" : "registry unreachable"}
         />

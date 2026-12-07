@@ -66,7 +66,11 @@ export default async function PackagePage({ params }: Props) {
       <section className="section tight">
         <div className="pkg-head">
           <div>
-            <p className="eyebrow">{kind}</p>
+            <div className="pkg-eyebrow">
+              <p className="eyebrow">{kind}</p>
+              <Badge tone={status.tone} label={status.label} title={status.blurb} />
+              {scanEntry ? <span className="muted small">last scan: {scanEntry.result === "pass" ? `${scanEntry.passed ?? 0} tests passing` : scanEntry.result.replace("_", " ")}</span> : null}
+            </div>
             <h1 className="mono pkg-title">{pkgPath}</h1>
             <div className="row gap small">
               {gnoweb ? (
@@ -83,9 +87,6 @@ export default async function PackagePage({ params }: Props) {
                 JSON
               </a>
             </div>
-          </div>
-          <div className="pkg-status">
-            <Badge tone={status.tone} label={status.label} title={status.blurb} />
           </div>
         </div>
 

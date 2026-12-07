@@ -5,7 +5,10 @@ import { HealthBar } from "@/components/HealthBar";
 import { Notice } from "@/components/Notice";
 import { config } from "@/lib/config";
 import { formatIso, percent, plural, SCAN_RESULTS, scanResultOf } from "@/lib/core";
-import { countByKind, filterScan, getHistory, getScan, parseScanQuery, RESULT_ORDER, type ScanQuery } from "@/lib/scan";
+import { HealthExplorer, type ExplorerChip } from "@/components/HealthExplorer";
+import { TimeAgo } from "@/components/TimeAgo";
+import { pageWindow, type ScanSort } from "@/lib/core";
+import { countByKind, filterScan, getHistory, getScan, healthHref, parseScanQuery, RESULT_ORDER, type ScanQuery } from "@/lib/scan";
 import { connection } from "next/server";
 
 export const metadata: Metadata = {
@@ -15,15 +18,16 @@ export const metadata: Metadata = {
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-function href(query: ScanQuery, change: Partial<ScanQuery>): string {
-  const next = { ...query, page: 1, ...change };
-  const params = new URLSearchParams();
-  if (next.result !== "all") params.set("result", next.result);
-  if (next.kind !== "all") params.set("kind", next.kind);
-  if (next.q) params.set("q", next.q);
-  if (next.page > 1) params.set("page", String(next.page));
-  const text = params.toString();
-  return text ? `/health?${text}` : "/health";
+function SortHeader({ query, sort, label, className }: { query: ScanQuery; sort: ScanSort; label: string; className?: string }) {
+  const on = query.sort === sort;
+  return (
+    <th className={className} aria-sort={on ? (sort === "path" ? "ascending" : "descending") : undefined}>
+      <Link className={`sort${on ? " sort-on" : ""}`} href={healthHref(query, { sort: on ? "result" : sort })} scroll={false}>
+        {label}
+        <span aria-hidden="true">{on ? (sort === "path" ? " ↑" : " ↓") : " ↕"}</span>
+      </Link>
+    </th>
+  );
 }
 
 export default async function HealthPage({ searchParams }: Props) {
@@ -52,6 +56,10 @@ export default async function HealthPage({ searchParams }: Props) {
   const kinds = countByKind(scan);
   const tested = scan.summary.pass + scan.summary.fail;
   const previous = history.length > 1 ? history[history.length - 2] : null;
+  const chips: ExplorerChip[] = [
+    { value: "all", label: "All", count: scan.summary.total },
+    ...RESULT_ORDER.map((result) => ({ value: result, label: SCAN_RESULTS[result].label, count: scan.summary[result] })),
+  ];
 
   return (
     <>
@@ -81,46 +89,12 @@ export default async function HealthPage({ searchParams }: Props) {
       </section>
 
       <section className="section tight">
-        <div className="filters">
-          <div className="chips" aria-label="Filter by result">
-            <Link className={`chip${query.result === "all" ? " chip-on" : ""}`} href={href(query, { result: "all" })}>
-              All {scan.summary.total.toLocaleString("en-US")}
-            </Link>
-            {RESULT_ORDER.map((result) => (
-              <Link key={result} className={`chip${query.result === result ? " chip-on" : ""}`} href={href(query, { result })}>
-                {SCAN_RESULTS[result].label} {scan.summary[result].toLocaleString("en-US")}
-              </Link>
-            ))}
-          </div>
-          <div className="chips" aria-label="Filter by kind">
-            <Link className={`chip${query.kind === "all" ? " chip-on" : ""}`} href={href(query, { kind: "all" })}>
-              Everything
-            </Link>
-            <Link className={`chip${query.kind === "p" ? " chip-on" : ""}`} href={href(query, { kind: "p" })}>
-              Packages
-            </Link>
-            <Link className={`chip${query.kind === "r" ? " chip-on" : ""}`} href={href(query, { kind: "r" })}>
-              Realms
-            </Link>
-          </div>
-          <form className="search search-compact" action="/health" role="search">
-            {query.result !== "all" ? <input type="hidden" name="result" value={query.result} /> : null}
-            {query.kind !== "all" ? <input type="hidden" name="kind" value={query.kind} /> : null}
-            <label className="sr-only" htmlFor="health-q">
-              Filter by path
-            </label>
-            <input id="health-q" name="q" type="search" defaultValue={query.q} placeholder="Filter by path, e.g. avl" autoComplete="off" spellCheck={false} />
-            <button className="btn btn-dark" type="submit">
-              Filter
-            </button>
-          </form>
-        </div>
-
+        <HealthExplorer query={query} chips={chips} kindCounts={{ all: scan.summary.total, p: kinds.p, r: kinds.r }}>
         <article className="card">
           <div className="card-head">
             <h3>{plural(view.total, "result")}</h3>
             <span className="muted small">
-              page {view.page} of {view.pages}
+              page {view.page} of {view.pages} · scanned <TimeAgo iso={scan.finished_at} />
             </span>
           </div>
           {view.entries.length ? (
@@ -128,10 +102,10 @@ export default async function HealthPage({ searchParams }: Props) {
               <table className="table">
                 <thead>
                   <tr>
-                    <th>Package</th>
-                    <th>Result</th>
-                    <th className="num">Passed</th>
-                    <th className="num col-wide">Time</th>
+                    <SortHeader query={query} sort="path" label="Package" />
+                    <SortHeader query={query} sort="result" label="Result" />
+                    <SortHeader query={query} sort="passed" label="Passed" className="num" />
+                    <SortHeader query={query} sort="time" label="Time" className="num col-wide" />
                     <th className="col-wide">Detail</th>
                   </tr>
                 </thead>
@@ -165,11 +139,25 @@ export default async function HealthPage({ searchParams }: Props) {
           )}
           {view.pages > 1 ? (
             <nav className="pager" aria-label="Pages">
-              {view.page > 1 ? <Link href={href(query, { page: view.page - 1 })}>← Previous</Link> : <span />}
-              {view.page < view.pages ? <Link href={href(query, { page: view.page + 1 })}>Next →</Link> : <span />}
+              {view.page > 1 ? <Link href={healthHref(query, { page: view.page - 1 })}>← Previous</Link> : <span className="pager-off">← Previous</span>}
+              <span className="pager-pages">
+                {pageWindow(view.page, view.pages).map((number, index) =>
+                  number === null ? (
+                    <span key={`gap-${index}`} className="pager-gap">
+                      …
+                    </span>
+                  ) : (
+                    <Link key={number} href={healthHref(query, { page: number })} className={number === view.page ? "pager-on" : undefined} aria-current={number === view.page ? "page" : undefined}>
+                      {number}
+                    </Link>
+                  ),
+                )}
+              </span>
+              {view.page < view.pages ? <Link href={healthHref(query, { page: view.page + 1 })}>Next →</Link> : <span className="pager-off">Next →</span>}
             </nav>
           ) : null}
         </article>
+        </HealthExplorer>
         <p className="muted small">
           Raw data: <a href="/api/health?packages=1">/api/health?packages=1</a>
         </p>

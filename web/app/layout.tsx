@@ -3,9 +3,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { ConnectButton } from "@/components/ConnectButton";
+import { Footer } from "@/components/Footer";
 import { LivePill } from "@/components/LivePill";
 import { NavLinks } from "@/components/NavLinks";
 import { Providers } from "@/components/Providers";
+import { RegistryWatcher } from "@/components/RegistryWatcher";
 import { config } from "@/lib/config";
 import { gnowebLink } from "@/lib/core";
 import "./globals.css";
@@ -38,7 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <a className="skip" href="#main">
             Skip to content
           </a>
-          <header className="topbar">
+          <header className="topbar" id="top">
             <div className="topbar-inner">
               <Link className="brand" href="/" aria-label="SuiteSeal home">
                 <BrandMark />
@@ -52,23 +54,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </div>
           </header>
           <main id="main">{children}</main>
-          <footer className="footer">
-            <div className="footer-inner">
-              <span>SuiteSeal is an independent community project and is not run or endorsed by Gno.land.</span>
-              <span className="footer-links">
-                {realm ? (
-                  <a href={realm} target="_blank" rel="noopener noreferrer">
-                    Registry realm
-                  </a>
-                ) : null}
-                <a href={config.repo} target="_blank" rel="noopener noreferrer">
-                  Source code
-                </a>
-                <Link href="/developers">API</Link>
-                <span className="mono">{config.chainId}</span>
-              </span>
-            </div>
-          </footer>
+          <Footer />
+          <RegistryWatcher />
         </Providers>
       </body>
     </html>

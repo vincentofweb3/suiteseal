@@ -166,6 +166,16 @@ the date given, and their results can change.
 - A block holds at most 3,000,000,000 gas and 1,000,000 bytes of transactions `[VERIFIED: live
   consensus_params query to https://rpc.onyx.testnets.gno.land:443 on 2026-12-07]`.
 
+- Adena exposes `adena.On("changedAccount", …)` and `adena.On("changedNetwork", …)`; the second
+  reports the chain id, `onyx-1` for the Onyx testnet
+  `[VERIFIED: https://docs.adena.app/integrations/detect-events/detect-a-network-change.md]`.
+  `GetAccount` returns `coins` with the balance
+  `[VERIFIED: https://docs.adena.app/integrations/get-account-info.md]`. The docs list no
+  disconnect method for sites; the web app forgets the account locally and points to Adena's
+  connected-apps setting `[VERIFIED: https://docs.adena.app/user-guide/sidebar-menu/settings/connected-apps.md]`.
+- `auth/accounts/<address>` over ABCI returns the account's `coins` and `sequence` on Onyx
+  `[VERIFIED: live query on 2026-12-07]`.
+
 ## Assumptions
 
 - `https://faucet.gno.land` funds `onyx-1` addresses. It answered HTTP 200, but nothing here
