@@ -109,7 +109,7 @@ export function Providers({ children }: { children: ReactNode }) {
           messages: [{ type: "/vm.m_call", value: { caller: current.address, send: "", pkg_path: config.registry, func, args } }],
           memo: "suiteseal",
           gasFee: Number.parseInt(config.gasFee, 10) || 10000,
-          gasWanted: Number.parseInt(config.gasWanted, 10) || 10000000,
+          gasWanted: Number.parseInt(config.gasWanted, 10) || 100000000,
           networkInfo: { chainId: config.chainId, rpcUrl: config.rpc },
         });
         if (response.status === "success") {

@@ -142,6 +142,14 @@ the date given, and their results can change.
   manipulated usage numbers are grounds for disqualification
   `[VERIFIED: DoraHacks Gnome Tavern terms, as pasted by the user on 2026-12-06]`.
 
+### Gas on Onyx
+
+- `Register("nym-suiteseal001")` on `gno.land/r/sys/namereg/v0` used 37,286,945 gas in gnokey's
+  simulation and would add 2,383 bytes of storage for 238,300ugnot `[VERIFIED: gnokey output
+  pasted by the user on 2026-12-07]`.
+- A block holds at most 3,000,000,000 gas and 1,000,000 bytes of transactions `[VERIFIED: live
+  consensus_params query to https://rpc.onyx.testnets.gno.land:443 on 2026-12-07]`.
+
 ## Assumptions
 
 - `https://faucet.gno.land` funds `onyx-1` addresses. It answered HTTP 200, but nothing here

@@ -144,8 +144,11 @@ The fixture timestamps are from 2009. Those screenshots are QA only and show no 
 
 - **No deployment.** Nothing was published, sealed or broadcast. The deployment link, the
   transaction hashes and the self-seal number do not exist `[UNKNOWN]`.
-- **Gas and deposit.** The defaults (`50000000`/`50000ugnot` to publish, `10000000`/`10000ugnot`
-  per call) have not been confirmed by any transaction `[UNKNOWN]`.
+- **Gas and deposit.** The first measurement came from registering the namespace: gnokey's
+  simulation used 37,286,945 gas, far above the 5,000,000 the runbook suggested, and stopped
+  before broadcasting; the account kept its 100 GNOT. Defaults were raised to 500,000,000 gas
+  (0.5 GNOT) for the publish and 100,000,000 (0.1 GNOT) per call, in `deploy.sh`, the CLI and
+  the web app. What the publish and `Seal` actually use is still `[UNKNOWN]`.
 - **Live branches of `deploy.sh`.** These were written against the v1.8.0 source and never run
   against a node, because no funded key exists here:
   - the preflight, `--estimate` and the broadcasts;

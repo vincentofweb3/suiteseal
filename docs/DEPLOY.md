@@ -83,13 +83,16 @@ gnokey query bank/balances/<g1 address> -remote https://rpc.onyx.testnets.gno.la
 ```bash
 gnokey maketx call -pkgpath gno.land/r/sys/namereg/v0 -func Register \
   -args nym-suiteseal001 \
-  -gas-wanted 5000000 -gas-fee 5000ugnot \
+  -gas-wanted 50000000 -gas-fee 50000ugnot \
   -broadcast -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 suiteseal-deployer
 ```
 
 `Register(cur realm, username string)` must be called directly by a user account
-`[VERIFIED: local file tools/gnoroot/examples/gno.land/r/sys/namereg/v0/users.gno]`. The gas values
-are `[UNKNOWN]`. This call has not been run.
+`[VERIFIED: local file tools/gnoroot/examples/gno.land/r/sys/namereg/v0/users.gno]`. Registration
+costs 0ugnot `[VERIFIED: live render of gno.land/r/sys/namereg/v0 on 2026-12-07]`. gnokey's
+simulation of this call used 37,286,945 gas and 2,383 bytes of storage (238,300ugnot), so a
+5,000,000 gas limit fails with `out of gas` before anything is broadcast `[VERIFIED: gnokey output
+pasted by the user on 2026-12-07]`. The 50,000,000 above leaves room.
 
 ### 5. Rehearse
 
@@ -103,7 +106,9 @@ scripts/deploy.sh --estimate
 `-simulate only`, so the node reports `GAS USED` without broadcasting
 `[VERIFIED: https://github.com/gnolang/gno/blob/v1.8.0/docs/resources/gas-fees.md]`. If it
 reports out of gas, raise `GNO_ADDPKG_GAS_WANTED` and `GNO_ADDPKG_GAS_FEE` together
-(1ugnot per 1000 gas).
+(1ugnot per 1000 gas). A block holds at most 3,000,000,000 gas `[VERIFIED: live
+consensus_params query on 2026-12-07]`. The defaults are 500,000,000 gas for the publish and
+100,000,000 per call, priced at that rate; the fee is paid in full whatever the call uses.
 
 ### 6. Deploy
 
