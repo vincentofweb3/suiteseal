@@ -3,6 +3,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { ConnectButton } from "@/components/ConnectButton";
+import { LivePill } from "@/components/LivePill";
+import { NavLinks } from "@/components/NavLinks";
 import { Providers } from "@/components/Providers";
 import { config } from "@/lib/config";
 import { gnowebLink } from "@/lib/core";
@@ -42,21 +44,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <BrandMark />
                 <span>SuiteSeal</span>
               </Link>
-              <nav className="nav" aria-label="Main">
-                <Link href="/">Explore</Link>
-                <Link href="/health">Testnet health</Link>
-                <Link href="/developers">Developers</Link>
-                {realm ? (
-                  <a href={realm} target="_blank" rel="noopener noreferrer">
-                    Realm ↗
-                  </a>
-                ) : null}
-              </nav>
+              <NavLinks realm={realm} />
               <div className="topbar-actions">
-                <span className="net-pill" title={`${config.chainId} · ${config.rpc}`}>
-                  <span className="dot" />
-                  <span>{config.network}</span>
-                </span>
+                <LivePill network={config.network} chainId={config.chainId} rpc={config.rpc} />
                 <ConnectButton />
               </div>
             </div>

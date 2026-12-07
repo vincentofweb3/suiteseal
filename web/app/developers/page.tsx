@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CodeBlock } from "@/components/CodeBlock";
 import { config } from "@/lib/config";
 import { gnowebLink } from "@/lib/core";
+import { connection } from "next/server";
 
 export const metadata: Metadata = {
   title: "Developers",
@@ -28,7 +29,8 @@ const realmFunctions: Array<[string, string]> = [
   ["BestSeal(pkgPath) (SealRecord, bool)", "The seal that decides the package status."],
 ];
 
-export default function DevelopersPage() {
+export default async function DevelopersPage() {
+  await connection();
   const site = config.siteUrl;
   const example = "gno.land/p/nt/avl/v0";
   const registryPage = gnowebLink(config, config.registry);

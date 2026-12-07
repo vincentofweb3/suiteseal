@@ -18,6 +18,7 @@ import {
   pathFromSegments,
   percent,
   QueryError,
+  relativeTime,
   scanResultOf,
   sourceHash,
   sourceLink,
@@ -131,4 +132,15 @@ test("registry state helpers", () => {
   assert.equal(scanResultOf("pass").tone, "good");
   assert.equal(percent(1, 3), "33.3%");
   assert.equal(percent(1, 0), "–");
+});
+
+test("relative times read naturally", () => {
+  const now = Date.parse("2026-12-07T12:00:00Z");
+  assert.equal(relativeTime("2026-12-07T11:59:30Z", now), "just now");
+  assert.equal(relativeTime("2026-12-07T11:59:00Z", now), "1 minute ago");
+  assert.equal(relativeTime("2026-12-07T07:00:00Z", now), "5 hours ago");
+  assert.equal(relativeTime("2026-12-05T12:00:00Z", now), "2 days ago");
+  assert.equal(relativeTime("2026-12-07T13:00:00Z", now), "just now");
+  assert.equal(relativeTime("not a date", now), "–");
+  assert.equal(relativeTime(null, now), "–");
 });

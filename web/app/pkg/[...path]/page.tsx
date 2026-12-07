@@ -13,12 +13,7 @@ import { getPackageState, getSource } from "@/lib/chain";
 import { config } from "@/lib/config";
 import { checkCommand, formatBytes, gnowebLink, isPkgPath, isRealmPath, pathFromSegments, plural, sourceLink, statusOf } from "@/lib/core";
 import { getScan, scanEntryOf } from "@/lib/scan";
-
-export const revalidate = 60;
-
-export async function generateStaticParams() {
-  return [];
-}
+import { connection } from "next/server";
 
 type Props = { params: Promise<{ path: string[] }> };
 
@@ -37,6 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PackagePage({ params }: Props) {
+  await connection();
   const pkgPath = pathFromSegments((await params).path);
   if (!isPkgPath(pkgPath)) {
     return (

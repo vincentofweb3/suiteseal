@@ -6,6 +6,7 @@ import { Notice } from "@/components/Notice";
 import { config } from "@/lib/config";
 import { formatIso, percent, plural, SCAN_RESULTS, scanResultOf } from "@/lib/core";
 import { countByKind, filterScan, getHistory, getScan, parseScanQuery, RESULT_ORDER, type ScanQuery } from "@/lib/scan";
+import { connection } from "next/server";
 
 export const metadata: Metadata = {
   title: "Testnet health",
@@ -26,6 +27,7 @@ function href(query: ScanQuery, change: Partial<ScanQuery>): string {
 }
 
 export default async function HealthPage({ searchParams }: Props) {
+  await connection();
   const [scan, history] = await Promise.all([getScan(), getHistory()]);
   const query = parseScanQuery(await searchParams);
 

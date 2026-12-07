@@ -140,8 +140,8 @@ matching. `scripts/verify-onchain.sh gno.land/p/nt/avl/v0` does the same for any
 ### 8. Host the web app on Vercel
 
 The web app in `web/` is a Next.js 16 app. It renders pages on the server from the chain, so it
-needs a Node host; Vercel runs it with no extra configuration `[ASSUMPTION]`: the project has not
-been imported yet.
+needs a Node host. It runs on Vercel at https://suiteseal.vercel.app with the steps below and no environment
+variables `[VERIFIED: https://suiteseal.vercel.app on 2026-12-07]`.
 
 1. On vercel.com, **Add New → Project**, import the GitHub repository.
 2. Set **Root Directory** to `web`. The framework preset is detected as Next.js; keep the default
@@ -164,7 +164,7 @@ been imported yet.
 5. Point the realm's home page at the app:
 
 ```bash
-GNO_KEY_NAME=suiteseal-deployer SUITESEAL_HOMEPAGE=https://<your-app>.vercel.app \
+GNO_KEY_NAME=suiteseal-deployer SUITESEAL_HOMEPAGE=https://suiteseal.vercel.app \
   scripts/deploy.sh --skip-publish --skip-seal --skip-tests
 ```
 

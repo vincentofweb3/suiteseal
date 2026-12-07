@@ -18,7 +18,7 @@ workflow run 47775994818]`.
 |---|---|
 | Registry realm | `gno.land/r/nym-suiteseal001/v0`: **not deployed yet** `[UNKNOWN]` until the deployment in [`docs/DEPLOY.md`](docs/DEPLOY.md) runs |
 | Live pages | `https://onyx.testnets.gno.land/r/nym-suiteseal001/v0` once deployed `[UNKNOWN]` |
-| Web app | [`web/`](web/), Next.js 16, server-rendered from the chain on every visit; hosted on Vercel, URL `[UNKNOWN]` until the project is imported ([`docs/DEPLOY.md`](docs/DEPLOY.md), step 8) |
+| Web app | **https://suiteseal.vercel.app**, from [`web/`](web/): Next.js 16 on Vercel, every page rendered on request from the chain and the latest scan `[VERIFIED: https://suiteseal.vercel.app on 2026-12-07]` |
 | Testnet health | [`tool/scan.py`](tool/scan.py) run daily by [`scan.yml`](.github/workflows/scan.yml); results in the [`scan-latest`](https://github.com/vincentofweb3/suiteseal/releases/tag/scan-latest) release |
 | Network | Gno.land testnet Onyx, chain id `onyx-1` `[VERIFIED: gnoconnect meta tags served by https://onyx.testnets.gno.land on 2026-12-06]` |
 | Toolchain | gno v1.8.0 release binaries, checksum-verified `[VERIFIED: https://github.com/gnolang/gno/releases/tag/v1.8.0]` |
@@ -80,7 +80,10 @@ fail, it plans a **Dispute** with the reason filled in.
 1. **On gno.land itself.** The registry realm renders its own pages: home, one page per package,
    one per seal, open requests and a verifier leaderboard. Buttons on those pages open gnoweb's
    transaction form, which Adena signs.
-2. **In the web app.** [`web/`](web/) is a Next.js app that reads the chain on the server:
+2. **In the web app** at https://suiteseal.vercel.app. [`web/`](web/) is a Next.js app that reads the chain on the server
+   for every request:
+   - `/`: the latest block of the network, a package from the latest scan walked through step by
+     step, the testnet's health, the registry and the ways to integrate.
    - `/pkg/<path>`: any deployed package. The server downloads its files, computes the source
      hash and shows which seals match the bytes on chain right now. A button re-computes the
      hash in your own browser, so you do not have to trust the server.
@@ -93,7 +96,7 @@ fail, it plans a **Dispute** with the reason filled in.
      the page re-reads the registry as soon as the transaction is in.
 
    `make web-install && make serve` runs it on http://127.0.0.1:3000.
-3. **In a README.** `[![SuiteSeal](<site>/badge/gno.land/p/nt/avl/v0)](<site>/pkg/gno.land/p/nt/avl/v0)`
+3. **In a README.** `[![SuiteSeal](https://suiteseal.vercel.app/badge/gno.land/p/nt/avl/v0)](https://suiteseal.vercel.app/pkg/gno.land/p/nt/avl/v0)`
    shows the live status wherever people decide whether to import a package.
 4. **From another realm.**
 

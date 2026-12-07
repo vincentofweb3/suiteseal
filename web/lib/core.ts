@@ -462,3 +462,23 @@ export function percent(part: number, whole: number): string {
 export function emptySummary(): ScanSummary {
   return { total: 0, pass: 0, fail: 0, no_tests: 0, error: 0, timeout: 0, pending: 0, tests_passed: 0 };
 }
+
+export function relativeTime(iso: string | null | undefined, now: number = Date.now()): string {
+  if (!iso) return "–";
+  const then = Date.parse(iso);
+  if (Number.isNaN(then)) return "–";
+  const seconds = Math.max(0, Math.round((now - then) / 1000));
+  if (seconds < 60) return "just now";
+  const units: Array<[number, string]> = [
+    [86400, "day"],
+    [3600, "hour"],
+    [60, "minute"],
+  ];
+  for (const [size, name] of units) {
+    if (seconds >= size) {
+      const count = Math.floor(seconds / size);
+      return `${count} ${name}${count === 1 ? "" : "s"} ago`;
+    }
+  }
+  return "just now";
+}

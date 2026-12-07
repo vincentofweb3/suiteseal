@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { isPkgPath, normalizeInput } from "@/lib/core";
 
-export function SearchBox({ initial = "", compact = false }: { initial?: string; compact?: boolean }) {
+export function SearchBox({ initial = "", compact = false, id = "search-input" }: { initial?: string; compact?: boolean; id?: string }) {
   const router = useRouter();
   const [value, setValue] = useState(initial);
   const [error, setError] = useState("");
@@ -23,11 +23,11 @@ export function SearchBox({ initial = "", compact = false }: { initial?: string;
         router.push(`/pkg/${pkgPath}`);
       }}
     >
-      <label className="sr-only" htmlFor="search-input">
+      <label className="sr-only" htmlFor={id}>
         Package path
       </label>
       <input
-        id="search-input"
+        id={id}
         name="pkg"
         type="text"
         autoComplete="off"
@@ -36,13 +36,13 @@ export function SearchBox({ initial = "", compact = false }: { initial?: string;
         value={value}
         onChange={(event) => setValue(event.target.value)}
         aria-invalid={Boolean(error)}
-        aria-describedby={error ? "search-error" : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
       />
       <button className="btn btn-seal" type="submit">
         Inspect
       </button>
       {error ? (
-        <p className="search-error" id="search-error" role="alert">
+        <p className="search-error" id={`${id}-error`} role="alert">
           {error}
         </p>
       ) : null}

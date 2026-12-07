@@ -1,92 +1,213 @@
 import Link from "next/link";
+import { connection } from "next/server";
+import { BadgeEmbed } from "@/components/BadgeEmbed";
 import { CodeBlock } from "@/components/CodeBlock";
 import { HealthBar } from "@/components/HealthBar";
 import { Notice } from "@/components/Notice";
 import { SealTable } from "@/components/SealTable";
 import { SearchBox } from "@/components/SearchBox";
-import { getRequests, getSummary } from "@/lib/chain";
+import { pickSpotlight, Spotlight } from "@/components/Spotlight";
+import { getPackageState, getRequests, getSummary, type Loaded } from "@/lib/chain";
 import { config } from "@/lib/config";
-import { formatIso, plural, shortAddress } from "@/lib/core";
+import { percent, plural, relativeTime, shortAddress, type PackageState, type ScanDocument, type ScanEntry } from "@/lib/core";
 import { getScan } from "@/lib/scan";
 
-export const revalidate = 60;
+const LIST_SIZE = 6;
+const FALLBACK_EXAMPLE = "gno.land/p/nt/avl/v0";
 
-function Stat({ value, label, hint }: { value: number | null | undefined; label: string; hint?: string }) {
+function Stat({ value, label, caption }: { value: string | null; label: string; caption: string }) {
   return (
-    <div className="stat" title={hint}>
-      <span className="stat-value">{value === null || value === undefined ? "–" : value.toLocaleString("en-US")}</span>
+    <div className="stat">
+      <span className="stat-value">{value ?? "–"}</span>
       <span className="stat-label">{label}</span>
+      <span className="stat-caption">{caption}</span>
     </div>
   );
 }
 
+function mostTested(scan: ScanDocument): ScanEntry[] {
+  return scan.packages
+    .filter((entry) => entry.result === "pass")
+    .sort((a, b) => (b.passed ?? 0) - (a.passed ?? 0) || a.pkg_path.localeCompare(b.pkg_path))
+    .slice(0, LIST_SIZE);
+}
+
+function failingOnChain(scan: ScanDocument): ScanEntry[] {
+  return scan.packages
+    .filter((entry) => entry.result === "fail")
+    .sort((a, b) => (b.failed?.length ?? 0) - (a.failed?.length ?? 0) || a.pkg_path.localeCompare(b.pkg_path))
+    .slice(0, LIST_SIZE);
+}
+
+function failureMeta(entry: ScanEntry): string {
+  const failed = entry.failed ?? [];
+  if (!failed.length) return "tests failed";
+  return failed.length > 1 ? `${failed[0]} and ${failed.length - 1} more failed` : `${failed[0]} failed`;
+}
+
+function PackageList({ entries, kind }: { entries: ScanEntry[]; kind: "pass" | "fail" }) {
+  if (!entries.length) return <p className="empty">{kind === "pass" ? "No passing package in this scan." : "Nothing fails in this scan."}</p>;
+  return (
+    <ul className="list scan-list">
+      {entries.map((entry) => (
+        <li key={entry.pkg_path}>
+          <Link className="mono" href={`/pkg/${entry.pkg_path}`}>
+            {entry.pkg_path}
+          </Link>
+          <span className="list-meta">{kind === "pass" ? `${plural(entry.passed ?? 0, "test")} passing · ${entry.seconds ?? "–"}s` : failureMeta(entry)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default async function HomePage() {
+  await connection();
   const [summary, requests, scan] = await Promise.all([getSummary(), getRequests(), getScan()]);
+  const spotlight = pickSpotlight(scan);
+  const spotlightState: Loaded<PackageState | null> | null = spotlight ? await getPackageState(spotlight.pkg_path) : null;
   const registry = summary.ok ? summary.data : null;
   const openRequests = requests.ok ? requests.data : [];
+  const example = spotlight?.pkg_path ?? FALLBACK_EXAMPLE;
+  const tested = scan ? scan.summary.pass + scan.summary.fail : 0;
   const gate = [
     `import suiteseal "${config.registry}"`,
     "",
     "func init() {",
-    '\tif !suiteseal.IsConfirmed("gno.land/p/nt/avl/v0", 1) {',
+    `\tif !suiteseal.IsConfirmed("${FALLBACK_EXAMPLE}", 1) {`,
     '\t\tpanic("avl is not independently verified")',
     "\t}",
     "}",
   ].join("\n");
+  const pending = "first scan pending";
 
   return (
     <>
-      <section className="hero">
-        <p className="eyebrow">Verified test seals for Gno.land packages</p>
-        <h1>
-          Know the code you import <em>actually passes its tests.</em>
-        </h1>
-        <p className="lede">
-          SuiteSeal downloads a deployed package straight from the chain, re-runs its tests against those exact bytes, and records the result on Gno.land. Anyone can
-          confirm it. Anyone can dispute it.
-        </p>
-        <SearchBox />
-        <div className="chips" aria-label="Examples">
-          <span className="chips-label">Try</span>
-          {config.examples.map((example) => (
-            <Link key={example} className="chip" href={`/pkg/${example}`}>
-              {example.replace(/^gno\.land\//, "")}
-            </Link>
-          ))}
+      <section className="hero hero-split">
+        <div className="hero-copy">
+          <p className="eyebrow">Verified test seals for Gno.land packages</p>
+          <h1>
+            Know the code you import <em>actually passes its tests.</em>
+          </h1>
+          <p className="lede">
+            SuiteSeal downloads a deployed package straight from the chain, re-runs its tests against those exact bytes, and records the result on Gno.land, where anyone
+            can confirm or dispute it.
+          </p>
+          <SearchBox />
+          <div className="chips" aria-label="Examples">
+            <span className="chips-label">Try</span>
+            {config.examples.map((path) => (
+              <Link key={path} className="chip" href={`/pkg/${path}`}>
+                {path.replace(/^gno\.land\//, "")}
+              </Link>
+            ))}
+          </div>
         </div>
+        {spotlight && spotlightState && scan ? (
+          <Spotlight entry={spotlight} chainId={scan.chain_id} toolchain={scan.toolchain} state={spotlightState} />
+        ) : (
+          <article className="spot spot-empty">
+            <div className="spot-head">
+              <span className="spot-kicker">Waiting for the first scan</span>
+            </div>
+            <p className="muted">Once the scheduled scan publishes its results, a package re-tested from {config.network} appears here, step by step.</p>
+          </article>
+        )}
       </section>
 
       <section className="stats" aria-label="Totals">
-        <Stat value={scan?.summary.total} label="Packages re-tested" hint="Packages whose tests the scanner re-ran from the chain" />
-        <Stat value={scan?.summary.tests_passed} label="Tests passing" hint="Passing tests across every scanned package" />
-        <Stat value={registry?.seals} label="Seals on chain" hint="Seals recorded in the registry realm" />
-        <Stat value={registry?.confirmations} label="Confirmations" hint="Independent reproductions recorded on chain" />
+        <Stat
+          value={scan ? scan.summary.total.toLocaleString("en-US") : null}
+          label="Packages re-tested"
+          caption={scan ? `from ${scan.chain_id}, ${relativeTime(scan.finished_at)}` : pending}
+        />
+        <Stat
+          value={scan ? scan.summary.tests_passed.toLocaleString("en-US") : null}
+          label="Tests passing"
+          caption={scan ? `in ${plural(scan.summary.pass, "package")}` : pending}
+        />
+        <Stat
+          value={scan && tested ? percent(scan.summary.pass, tested) : null}
+          label="Pass rate"
+          caption={scan ? `of ${plural(tested, "package")} with tests` : pending}
+        />
+        <Stat
+          value={registry ? registry.seals.toLocaleString("en-US") : null}
+          label="Seals on chain"
+          caption={registry ? plural(registry.confirmations, "confirmation") : summary.ok || summary.missing ? "registry going live" : "registry unreachable"}
+        />
       </section>
 
-      <section className="section tight">
-        <article className="card">
-          <div className="card-head">
-            <h3>Testnet health</h3>
-            <Link className="link-sm" href="/health">
-              Every package →
-            </Link>
-          </div>
-          {scan ? (
-            <>
-              <p className="muted small">
-                The scanner re-ran the tests of {plural(scan.summary.total, "package")} on {scan.chain_id} with {scan.toolchain}. Last run finished {formatIso(scan.finished_at)}.
-              </p>
-              <HealthBar summary={scan.summary} linked />
-            </>
-          ) : (
-            <p className="empty">
-              No scan has been published yet. The scheduled GitHub Action re-runs the tests of every package on {config.network} and publishes the results here.
+      <section className="section" id="health">
+        <div className="section-head row-head">
+          <div>
+            <p className="eyebrow">Testnet health</p>
+            <h2>The whole testnet, re-tested every day</h2>
+            <p className="muted">
+              A scheduled scanner lists every package on {config.network}, downloads it from the chain and runs its tests. Stable results carry over, so each run only
+              tests what is new.
             </p>
-          )}
-        </article>
+          </div>
+          <Link className="btn btn-ghost" href="/health">
+            Every package →
+          </Link>
+        </div>
+        {scan ? (
+          <>
+            <article className="card">
+              <div className="card-head">
+                <h3>
+                  {plural(scan.summary.total, "package")} on {scan.chain_id}
+                </h3>
+                <span className="muted small">
+                  {scan.toolchain} · finished {relativeTime(scan.finished_at)}
+                </span>
+              </div>
+              <HealthBar summary={scan.summary} linked />
+            </article>
+            <div className="grid halves">
+              <article className="card">
+                <div className="card-head">
+                  <h3>Most tested</h3>
+                  <Link className="link-sm" href="/health?result=pass">
+                    All passing →
+                  </Link>
+                </div>
+                <PackageList entries={mostTested(scan)} kind="pass" />
+              </article>
+              <article className="card">
+                <div className="card-head">
+                  <h3>Failing on chain</h3>
+                  <Link className="link-sm" href="/health?result=fail">
+                    All {scan.summary.fail.toLocaleString("en-US")} →
+                  </Link>
+                </div>
+                <PackageList entries={failingOnChain(scan)} kind="fail" />
+                <p className="muted small fine">
+                  A failure is evidence, not a verdict. It can come from the package, a dependency, a copied package whose tests expect its original path, or the
+                  toolchain. Each package page shows the output.
+                </p>
+              </article>
+            </div>
+          </>
+        ) : (
+          <article className="card">
+            <p className="empty">
+              No scan has been published yet. The scheduled GitHub Action re-runs the tests of every package on {config.network} and publishes them here.
+            </p>
+          </article>
+        )}
       </section>
 
-      <section className="section tight" id="registry">
+      <section className="section" id="registry">
+        <div className="section-head">
+          <p className="eyebrow">The registry</p>
+          <h2>Seals anyone can check, on Gno.land</h2>
+          <p className="muted">
+            A seal records who re-ran a package, with which toolchain, and which source hash passed. It lives in the realm <code>{config.registry}</code>, and every
+            other address can confirm or dispute it.
+          </p>
+        </div>
         {summary.ok ? (
           <div className="grid explore">
             <article className="card">
@@ -94,7 +215,13 @@ export default async function HomePage() {
                 <h3>Recently sealed</h3>
                 <span className="muted small">{plural(registry?.packages ?? 0, "package")} sealed</span>
               </div>
-              <SealTable seals={registry?.latest ?? []} />
+              {registry?.latest?.length ? (
+                <SealTable seals={registry.latest} />
+              ) : (
+                <p className="empty">
+                  No seals yet. Pick a passing package, re-run it with the checker and <Link href={`/pkg/${example}`}>seal it</Link>.
+                </p>
+              )}
             </article>
             <div className="stack">
               <article className="card">
@@ -143,12 +270,23 @@ export default async function HomePage() {
             </div>
           </div>
         ) : summary.missing ? (
-          <Notice title={`The registry is not deployed on ${config.network} yet`} tone="warn">
-            <p>
-              SuiteSeal looks for <code>{config.registry}</code>. You can still inspect any deployed package: its files are fetched from the chain and its source hash is
-              computed on this page.
-            </p>
-          </Notice>
+          <div className="grid thirds">
+            <article className="card launch">
+              <span className="launch-tag">Going live on {config.network}</span>
+              <h3>Seal</h3>
+              <p className="muted small">The first verifier records the source hash, the toolchain and the number of tests that passed.</p>
+            </article>
+            <article className="card launch">
+              <span className="launch-tag">Enforced by the realm</span>
+              <h3>Confirm</h3>
+              <p className="muted small">Another address repeats the run. The realm accepts it only with the same hash and the same test count.</p>
+            </article>
+            <article className="card launch">
+              <span className="launch-tag">Public on chain</span>
+              <h3>Dispute</h3>
+              <p className="muted small">Anyone who cannot reproduce a seal says so. Disputes that outweigh confirmations mark the package as disputed.</p>
+            </article>
+          </div>
         ) : (
           <Notice title="Could not reach the chain" tone="bad">
             <p>{summary.error}</p>
@@ -184,35 +322,41 @@ export default async function HomePage() {
           </article>
         </div>
         <CodeBlock
-          title="Run a check"
-          code={`git clone ${config.repo} && cd suiteseal\n./scripts/install-gno.sh\npython3 tool/suiteseal.py check --pkgpath gno.land/p/nt/avl/v0`}
+          title="Run a check yourself"
+          code={`git clone ${config.repo} && cd suiteseal\n./scripts/install-gno.sh\npython3 tool/suiteseal.py check --pkgpath ${FALLBACK_EXAMPLE}`}
         />
       </section>
 
       <section id="integrate" className="section">
         <div className="section-head">
           <p className="eyebrow">Integrate</p>
-          <h2>Gate your realm on verified code</h2>
-          <p className="muted">The read functions are plain Gno calls. Any realm can import the registry and check a dependency without a transaction.</p>
+          <h2>Use it where the decision is made</h2>
+          <p className="muted">In a realm that imports code, in a README people read before they depend on it, or from any program through the JSON API.</p>
         </div>
-        <CodeBlock title="your_realm.gno" code={gate} />
-        <div className="api-grid">
-          <div>
-            <code>IsConfirmed(pkgPath, n) bool</code>
-            <span>undisputed and confirmed by at least n others</span>
+        <div className="grid halves">
+          <div className="stack">
+            <CodeBlock title="Gate a realm · your_realm.gno" code={gate} />
+            <CodeBlock title="Query the API" code={`curl -s ${config.siteUrl}/api/pkg/${example}`} />
           </div>
-          <div>
-            <code>/badge/&lt;package&gt;</code>
-            <span>a status badge for any README</span>
-          </div>
-          <div>
-            <code>/api/pkg/&lt;package&gt;</code>
-            <span>source hash, seals and the latest scan as JSON</span>
-          </div>
-          <div>
-            <Link href="/developers">Everything for developers →</Link>
-            <span>API, badges, realm functions and the CLI</span>
-          </div>
+          <BadgeEmbed pkgPath={example} />
+        </div>
+        <p className="more-link">
+          <Link href="/developers">Every endpoint, badge and realm function →</Link>
+        </p>
+      </section>
+
+      <section className="cta" aria-labelledby="cta-title">
+        <div className="cta-copy">
+          <h2 id="cta-title">Check a package before you import it.</h2>
+          <p>Paste a package path or a gnoweb link. The files come from the chain and the hash is computed on the spot.</p>
+        </div>
+        <SearchBox compact id="search-cta" />
+        <div className="cta-links">
+          <Link href="/health">Testnet health</Link>
+          <Link href="/developers">Developers</Link>
+          <a href={config.repo} target="_blank" rel="noopener noreferrer">
+            Source on GitHub ↗
+          </a>
         </div>
       </section>
     </>

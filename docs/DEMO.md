@@ -17,7 +17,7 @@ export GNO_KEY_NAME=suiteseal-deployer
 (cd web && npm ci && npx next dev -p 3000)            # web app, in a second terminal
 ```
 
-Or record the web shots on the Vercel deployment `[UNKNOWN]` once it exists. The health shot needs
+Or record the web shots on the deployment, https://suiteseal.vercel.app. The health shot needs
 the first `Testnet scan` workflow run; until then `/health` says no scan has been published.
 
 ## Shot 1: the problem (0:00–0:20)

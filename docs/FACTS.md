@@ -94,8 +94,15 @@ the date given, and their results can change.
   `params` is a Promise, `fetch` is not cached unless it passes `next.revalidate`, route
   handlers are not cached, and `revalidateTag` takes a second argument
   `[VERIFIED: local file web/node_modules/next/dist/docs/]`.
-- An empty `generateStaticParams` lets dynamic segments be rendered on first visit and then
-  revalidated `[VERIFIED: local file web/node_modules/next/dist/docs/app/api-reference/functions/generate-static-params.md]`.
+- `export const dynamic = "force-dynamic"` also turns off caching for every `fetch` in the
+  route, while `await connection()` only makes the render wait for a request. Every page calls
+  `connection()`, so it renders per request and still reuses the short per-fetch caches
+  `[VERIFIED: local file web/node_modules/next/dist/docs/app/guides/caching-without-cache-components.md]`
+  `[VERIFIED: local file web/node_modules/next/dist/docs/app/api-reference/functions/connection.md]`.
+- The app is deployed on Vercel at https://suiteseal.vercel.app; its pages, API, badges and robots file answered with
+  that domain in the badge markdown and the sitemap link `[VERIFIED: https://suiteseal.vercel.app on 2026-12-07]`.
+- The RPC's `/status` returns the latest block height of `onyx-1`, which the header shows live
+  `[VERIFIED: live request to https://rpc.onyx.testnets.gno.land:443/status on 2026-12-07]`.
 - `next build` completed with every route compiled, and a local `next start` served every page,
   API route, badge and share image `[VERIFIED: local run on 2026-12-07]`.
 
@@ -139,8 +146,6 @@ the date given, and their results can change.
 
 - `https://faucet.gno.land` funds `onyx-1` addresses. It answered HTTP 200, but nothing here
   requested funds `[ASSUMPTION]`.
-- Vercel builds `web/` with its Next.js preset once the Root Directory is set to `web`. The
-  project has not been imported yet `[ASSUMPTION]`.
 - Imports of a package under test resolve through gno's loader and may come from the local
   `GNOROOT` copy rather than the chain `[ASSUMPTION]`.
 - Onyx may be reset or replaced, and its state with it `[ASSUMPTION]`.
@@ -152,4 +157,3 @@ the date given, and their results can change.
 - The gas that `Register`, `Seal`, `Confirm` and `SetHomepage` need on Onyx `[UNKNOWN]`.
 - Whether `nym-suiteseal001` is still free when a human registers it `[UNKNOWN]`.
 - The deployment link, the transaction hashes and the self-seal number `[UNKNOWN]`.
-- The hosted web app URL `[UNKNOWN]`.

@@ -6,12 +6,7 @@ import { SealBlock } from "@/components/SealBlock";
 import { getSeal, getSource } from "@/lib/chain";
 import { config } from "@/lib/config";
 import { gnowebLink } from "@/lib/core";
-
-export const revalidate = 60;
-
-export async function generateStaticParams() {
-  return [];
-}
+import { connection } from "next/server";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -21,6 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function SealPage({ params }: Props) {
+  await connection();
   const id = Number.parseInt((await params).id, 10);
   if (!Number.isInteger(id) || id < 1) notFound();
   const seal = await getSeal(id);

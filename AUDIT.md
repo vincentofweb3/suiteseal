@@ -82,6 +82,21 @@ addresses confirm or dispute it.
 - `scripts/check.sh` runs the scanner selftest and the web unit tests; `Makefile` gained
   `web-install`, `web-build` and `scan-sample`, and `serve` runs `next dev`.
 
+## What changed later on 2026-12-07
+
+- The app is live on Vercel at https://suiteseal.vercel.app.
+- **Every page renders on request.** Pages call `connection()` instead of using route-level
+  revalidation, so `next build` lists `/`, `/developers`, `/health`, `/pkg/…` and `/seal/…` as
+  dynamic. Data still comes through per-fetch caches: the registry for 30 seconds, the scan for
+  10 minutes, package sources for an hour, the block height for 4 seconds.
+- **Landing page rebuilt.** The header shows the network's latest block and refreshes it every 6
+  seconds through `/api/status`. The hero walks through a package from the latest scan, picked
+  on each request: fetched, hashed, tests passed, sealed or not. Below: totals with captions, the
+  health bar with the most tested and the failing packages, the registry (or what it will hold
+  before it is deployed), how it works, integration and a closing search.
+- The navigation marks the current section, and every page was checked for overflow at 1280,
+  768 and 390 pixels.
+
 ## Validation observed in this environment
 
 | Command | Result |
@@ -93,6 +108,9 @@ addresses confirm or dispute it.
 | `npm test` in `web/` | 13 tests: 12 pass, 1 skipped (the optional check against a local digest directory) |
 | `npm run typecheck` in `web/` | no errors |
 | `npx next build` in `web/` | compiled, 12 static pages generated, every dynamic route listed |
+| `npx next build` after the landing rebuild | `/`, `/developers`, `/health`, `/pkg/[...path]`, `/seal/[id]` and every API route marked `ƒ` (dynamic) |
+| `next start` against live Onyx, headless Chromium | block height shown in the header (`#1,689,832`), 4 different spotlight packages in 4 loads, the closing search validated input and navigated, the current nav link marked, 0 px overflow on 6 pages at 1280, 768 and 390 px, no page errors |
+| `curl https://suiteseal.vercel.app/…` | `/`, `/health`, `/developers`, a package page, `/api/health` and a badge answered 200; badge markdown uses `https://suiteseal.vercel.app` |
 | `next start` with the p/nt scan file, every route by curl | pages 200 (404 for `/seal/99` and an unknown URL), API JSON with CORS, badges `image/svg+xml` with `s-maxage=300`, share images `image/png`, 400 and 404 JSON for bad input |
 | `python3 tool/scan.py selftest` | `scan selftest: PASS` |
 | `python3 tool/scan.py run --prefix gno.land/p/nt/` | 31 packages: 28 pass, 2 no tests, 1 timeout (`bptree/v0`), 780 tests passed |
@@ -141,7 +159,6 @@ The fixture timestamps are from 2009. Those screenshots are QA only and show no 
   by reading it. It was never served by gnoweb, because the realm is not deployed.
 - **Scheduled scans.** Only the first, manual scan has run. Reuse of stable results by the
   daily schedule has been tested by the selftest, not yet by a second workflow run.
-- **Vercel.** The app has not been deployed; its URL does not exist yet `[UNKNOWN]`.
 - **Local-chain rehearsal skipped.** Downloading `gnodev` was blocked by this environment's
   permission classifier.
 - **Not installed here:** `make` (Makefile targets were run as their underlying commands) and
@@ -201,7 +218,7 @@ The fixture timestamps are from 2009. Those screenshots are QA only and show no 
 4. `scripts/deploy.sh --dry-run`, then `--estimate`, then `scripts/deploy.sh`.
 5. `scripts/verify-onchain.sh`, then copy the link and the hashes from
    `attestations/deployment.json` into the README and the submission.
-6. Import the repository on Vercel with Root Directory `web`, set the realm's homepage, and run
-   the `Testnet scan` workflow once (`docs/DEPLOY.md`, step 8).
+6. Point the realm's homepage at https://suiteseal.vercel.app (`docs/DEPLOY.md`, step 8). The Vercel
+   project and the first scan are done.
 7. Seal a few real packages, ask other builders to confirm them, and record the video from
    `docs/DEMO.md`.
