@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { refreshRegistry } from "@/app/actions";
 import { config } from "@/lib/config";
-import { formatGnot, gnowebLink, parseUgnot, summarizeAbciLog, type Tone } from "@/lib/core";
+import { formatGnot, gnowebLink, parseUgnot, summarizeAbciLog, walletAccepted, walletProblem, type Tone } from "@/lib/core";
 
 interface AdenaResponse<T = Record<string, unknown>> {
   code?: number;
@@ -54,6 +54,8 @@ export interface Wallet {
 
 export type AdenaPresence = "checking" | "missing" | "present";
 
+export type CallResult = { ok: true } | { ok: false; error: string };
+
 interface AppContextValue {
   toast: (message: string, tone?: Tone, link?: ToastItem["link"]) => void;
   wallet: Wallet | null;
@@ -61,15 +63,26 @@ interface AppContextValue {
   adena: AdenaPresence;
   connecting: boolean;
   walletOpen: boolean;
+  walletError: string | null;
   openWallet: () => void;
   closeWallet: () => void;
+  recheck: () => void;
   connect: () => Promise<Wallet | null>;
   disconnect: () => void;
-  callRealm: (func: string, args: string[]) => Promise<boolean>;
+  callRealm: (func: string, args: string[]) => Promise<CallResult>;
 }
 
 const REMEMBER_KEY = "suiteseal.wallet";
-const DETECT_DELAYS = [0, 250, 800, 2000];
+const DETECT_EVERY_MS = 300;
+const DETECT_FOR_MS = 10_000;
+const CONNECT_TIMEOUT_MS = 120_000;
+const NOT_VISIBLE =
+  "Adena is not visible on this page. If you just installed or enabled it, reload the page. In Brave or Chrome, check that the extension is allowed to run on this site.";
+const NO_ANSWER = "Adena did not answer. Click the Adena icon in the browser toolbar, unlock it, then try again.";
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null> {
+  return Promise.race([promise, new Promise<null>((resolve) => setTimeout(() => resolve(null), ms))]);
+}
 
 const AppContext = createContext<AppContextValue | null>(null);
 
@@ -94,10 +107,6 @@ function remember(on: boolean) {
   } catch {}
 }
 
-function accepted(response: AdenaResponse): boolean {
-  return response.status === "success" || response.type === "ALREADY_CONNECTED" || response.code === 4001;
-}
-
 export function Providers({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -106,8 +115,10 @@ export function Providers({ children }: { children: ReactNode }) {
   const [adena, setAdena] = useState<AdenaPresence>("checking");
   const [connecting, setConnecting] = useState(false);
   const [walletOpen, setWalletOpen] = useState(false);
+  const [walletError, setWalletError] = useState<string | null>(null);
   const nextId = useRef(1);
   const listening = useRef(false);
+  const toastLayer = useRef<HTMLDivElement>(null);
 
   const toast = useCallback((message: string, tone: Tone = "info", link?: ToastItem["link"]) => {
     const id = nextId.current++;
@@ -151,50 +162,78 @@ export function Providers({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    const timers = DETECT_DELAYS.map((delay, index) =>
-      setTimeout(async () => {
-        if (cancelled) return;
-        const provider = window.adena;
-        if (!provider) {
-          if (index === DETECT_DELAYS.length - 1) setAdena((state) => (state === "present" ? state : "missing"));
-          return;
-        }
-        setAdena("present");
-        if (!remembered() || listening.current) return;
-        listen(provider);
-        const account = await provider.GetAccount().catch(() => null);
-        if (cancelled) return;
-        if (account?.status === "success" && account.data) adopt(account.data);
-        else remember(false);
-      }, delay),
-    );
+    const started = Date.now();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const look = async () => {
+      if (cancelled) return;
+      const provider = window.adena;
+      if (!provider) {
+        if (Date.now() - started >= DETECT_FOR_MS) setAdena((state) => (state === "present" ? state : "missing"));
+        else timer = setTimeout(look, DETECT_EVERY_MS);
+        return;
+      }
+      setAdena("present");
+      if (!remembered()) return;
+      listen(provider);
+      const account = await withTimeout(provider.GetAccount(), 15_000).catch(() => null);
+      if (cancelled) return;
+      if (account?.status === "success" && account.data) adopt(account.data);
+      else remember(false);
+    };
+    void look();
     return () => {
       cancelled = true;
-      timers.forEach(clearTimeout);
+      if (timer) clearTimeout(timer);
     };
   }, [adopt, listen]);
 
-  const openWallet = useCallback(() => setWalletOpen(true), []);
-  const closeWallet = useCallback(() => setWalletOpen(false), []);
+  useEffect(() => {
+    const layer = toastLayer.current;
+    if (!layer || typeof layer.showPopover !== "function") return;
+    try {
+      const open = layer.matches(":popover-open");
+      if (!toasts.length) {
+        if (open) layer.hidePopover();
+        return;
+      }
+      if (open && document.querySelector("dialog[open]")) layer.hidePopover();
+      if (!layer.matches(":popover-open")) layer.showPopover();
+    } catch {}
+  }, [toasts]);
+
+  const fail = useCallback((message: string) => {
+    setWalletError(message);
+    setWalletOpen(true);
+  }, []);
 
   const connect = useCallback(async (): Promise<Wallet | null> => {
     const provider = window.adena;
     if (!provider) {
-      setAdena("missing");
+      setAdena((state) => (state === "checking" ? state : "missing"));
+      setWalletError(null);
       setWalletOpen(true);
       return null;
     }
     setAdena("present");
+    setWalletError(null);
     setConnecting(true);
     try {
-      const established = await provider.AddEstablish("SuiteSeal");
-      if (!accepted(established)) {
-        toast(established.message || "The connection was not approved in Adena.", "warn");
+      const established = await withTimeout(provider.AddEstablish("SuiteSeal"), CONNECT_TIMEOUT_MS);
+      if (!established) {
+        fail(NO_ANSWER);
         return null;
       }
-      const account = await provider.GetAccount();
+      if (!walletAccepted(established)) {
+        fail(walletProblem(established));
+        return null;
+      }
+      const account = await withTimeout(provider.GetAccount(), 30_000);
+      if (!account) {
+        fail(NO_ANSWER);
+        return null;
+      }
       if (account.status !== "success" || !account.data) {
-        toast(account.message || "Could not read the Adena account.", "warn");
+        fail(walletProblem(account));
         return null;
       }
       adopt(account.data);
@@ -202,18 +241,42 @@ export function Providers({ children }: { children: ReactNode }) {
       remember(true);
       setWalletOpen(false);
       if (account.data.chainId !== config.chainId) {
-        toast(`Adena is on ${account.data.chainId}. It switches to ${config.chainId} when you sign.`, "info");
+        toast(`Connected. Adena is on ${account.data.chainId}; it switches to ${config.chainId} when you sign.`, "info");
       } else {
         toast("Wallet connected.", "good");
       }
       return { address: account.data.address, chainId: account.data.chainId };
     } catch (error) {
-      toast(String((error as Error)?.message ?? error), "bad");
+      fail(String((error as Error)?.message ?? error));
       return null;
     } finally {
       setConnecting(false);
     }
-  }, [toast, adopt, listen]);
+  }, [toast, adopt, listen, fail]);
+
+  const openWallet = useCallback(() => {
+    if (window.adena) {
+      void connect();
+      return;
+    }
+    setWalletError(null);
+    setWalletOpen(true);
+  }, [connect]);
+
+  const closeWallet = useCallback(() => {
+    setWalletOpen(false);
+    setWalletError(null);
+  }, []);
+
+  const recheck = useCallback(() => {
+    if (window.adena) {
+      setAdena("present");
+      void connect();
+      return;
+    }
+    setAdena("missing");
+    setWalletError(NOT_VISIBLE);
+  }, [connect]);
 
   const disconnect = useCallback(() => {
     remember(false);
@@ -223,46 +286,48 @@ export function Providers({ children }: { children: ReactNode }) {
   }, [toast]);
 
   const callRealm = useCallback(
-    async (func: string, args: string[]): Promise<boolean> => {
+    async (func: string, args: string[]): Promise<CallResult> => {
       const current = wallet || (await connect());
       const provider = window.adena;
-      if (!current || !provider) return false;
+      if (!current || !provider) return { ok: false, error: "Connect a wallet to sign, or use Other ways to sign." };
       try {
-        const response = await provider.DoContract({
-          messages: [{ type: "/vm.m_call", value: { caller: current.address, send: "", pkg_path: config.registry, func, args } }],
-          memo: "suiteseal",
-          gasFee: Number.parseInt(config.gasFee, 10) || 30000,
-          gasWanted: Number.parseInt(config.gasWanted, 10) || 30000000,
-          networkInfo: { chainId: config.chainId, rpcUrl: config.rpc },
-        });
+        const response = await withTimeout(
+          provider.DoContract({
+            messages: [{ type: "/vm.m_call", value: { caller: current.address, send: "", pkg_path: config.registry, func, args } }],
+            memo: "suiteseal",
+            gasFee: Number.parseInt(config.gasFee, 10) || 30000,
+            gasWanted: Number.parseInt(config.gasWanted, 10) || 30000000,
+            networkInfo: { chainId: config.chainId, rpcUrl: config.rpc },
+          }),
+          CONNECT_TIMEOUT_MS,
+        );
+        if (!response) return { ok: false, error: NO_ANSWER };
         if (response.status === "success") {
           const link = gnowebLink(config, config.registry);
           toast(`${func} recorded${response.data?.height ? ` at block ${response.data.height}` : ""}.`, "good", link ? { href: link, text: "Open the registry" } : undefined);
           await refreshRegistry();
           router.refresh();
           void refreshBalance(current.address);
-          return true;
+          return { ok: true };
         }
-        const detail = response.data?.log ? summarizeAbciLog(response.data.log) : response.data?.error?.message || response.message;
-        toast(detail || "The transaction failed.", "bad");
-        return false;
+        const detail = response.data?.log ? summarizeAbciLog(response.data.log) : response.data?.error?.message || walletProblem(response);
+        return { ok: false, error: detail };
       } catch (error) {
-        toast(String((error as Error)?.message ?? error), "bad");
-        return false;
+        return { ok: false, error: String((error as Error)?.message ?? error) };
       }
     },
     [wallet, connect, toast, router, refreshBalance],
   );
 
   const value = useMemo(
-    () => ({ toast, wallet, balance, adena, connecting, walletOpen, openWallet, closeWallet, connect, disconnect, callRealm }),
-    [toast, wallet, balance, adena, connecting, walletOpen, openWallet, closeWallet, connect, disconnect, callRealm],
+    () => ({ toast, wallet, balance, adena, connecting, walletOpen, walletError, openWallet, closeWallet, recheck, connect, disconnect, callRealm }),
+    [toast, wallet, balance, adena, connecting, walletOpen, walletError, openWallet, closeWallet, recheck, connect, disconnect, callRealm],
   );
 
   return (
     <AppContext.Provider value={value}>
       {children}
-      <div className="toasts" aria-live="assertive">
+      <div className="toasts" aria-live="assertive" popover="manual" ref={toastLayer}>
         {toasts.map((item) => (
           <div key={item.id} className={`toast toast-${item.tone}`} role="status">
             <span>{item.message}</span>

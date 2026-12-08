@@ -27,6 +27,8 @@ import {
   healthHref,
   pageWindow,
   isoFromUnix,
+  walletAccepted,
+  walletProblem,
   parseScanQuery,
   scanResultOf,
   sourceHash,
@@ -194,4 +196,17 @@ test("unix seconds become ISO times", () => {
   assert.equal(isoFromUnix(0), null);
   assert.equal(isoFromUnix(null), null);
   assert.equal(isoFromUnix(Number.NaN), null);
+});
+
+test("wallet responses are read by type, not by code", () => {
+  assert.equal(walletAccepted({ status: "success", type: "CONNECTION_SUCCESS" }), true);
+  assert.equal(walletAccepted({ status: "failure", type: "ALREADY_CONNECTED" }), true);
+  assert.equal(walletAccepted({ status: "failure", type: "UNADDED_NETWORK" }), false);
+  assert.equal(walletAccepted({ status: "failure", type: "TRANSACTION_FAILED" }), false);
+  assert.equal(walletAccepted(null), false);
+  assert.match(walletProblem({ type: "NO_ACCOUNT" }), /no account yet/);
+  assert.match(walletProblem({ type: "CONNECTION_REJECTED" }), /rejected/);
+  assert.match(walletProblem({ type: "UNRESOLVED_TRANSACTION_EXISTS" }), /still open/);
+  assert.equal(walletProblem({ type: "SOMETHING_NEW", message: "Raw message" }), "Raw message");
+  assert.equal(walletProblem(undefined), "Adena did not complete the request.");
 });

@@ -111,6 +111,23 @@ addresses confirm or dispute it.
   - Every route has a loading skeleton; the stats count up; relative times tick.
   - A registry watcher refreshes the open page when the chain changes.
   - The recent-seals table no longer clips its last column.
+- **Wallet connection fixed, 2026-12-08.** With Adena installed, the user could not connect. A
+  reading of Adena 1.23.1, the version in the Chrome Web Store, showed that Adena adds
+  `window.adena` with a 2.4 MB script, after the page loads and asynchronously. The app stopped
+  looking after 2 seconds and could report Adena as missing. Errors were shown as toasts,
+  which a modal dialog covers. And `ALREADY_CONNECTED` was matched by code 4001, which
+  `UNADDED_NETWORK` and `TRANSACTION_FAILED` share
+  `[VERIFIED: local file inject.js and assets/auto-lock-timer-*.js of the downloaded extension]`.
+  - The app now looks for Adena for 10 seconds and again on every click.
+  - **Connect wallet** asks Adena for approval directly when it is present, and gives up after 2
+    minutes without an answer.
+  - Adena's answers are read by type. Connection and signing errors appear inside the dialogs,
+    and toasts sit in the top layer above them.
+  - A stand-in `window.adena` that appears 4 seconds after load and returns Adena's real response
+    shapes passed approve, `NO_ACCOUNT`, `CONNECTION_REJECTED`, `UNADDED_NETWORK`, a rejected
+    `Confirm` and no wallet at all.
+  - Running the real extension in a browser was not permitted in this environment, so a real
+    Adena connection is still `[UNKNOWN]` until the user confirms it.
 
 ## The first transactions, 2026-12-07
 
@@ -146,6 +163,7 @@ addresses confirm or dispute it.
 | `curl https://suiteseal.vercel.app/…` | `/`, `/health`, `/developers`, a package page, `/api/health` and a badge answered 200; badge markdown uses `https://suiteseal.vercel.app` |
 | `next start` after the interface pass, headless Chromium, light and dark | wallet dialog reports Adena "Not installed" (no extension in that browser); typing `moultest` in `/health` moved the URL to `?q=moultest` with 348 results and a sort click to `&sort=passed`; the playground returned 200 for `/api/pkg/gno.land/p/nt/avl/v0`, `/api/seal/1` and `/api/account/<deployer>` (`88.10 GNOT`, 4 transactions); the badge builder followed a typed path; 0 px overflow on 5 pages at 390 px; no page errors |
 | `npm test` in `web/` after the interface pass | 17 tests: 16 pass, 1 skipped; new tests cover wallet values, health query round trips, sorting and page windows |
+| `npm test` in `web/` after the wallet fix | 18 tests: 17 pass, 1 skipped; Adena responses are read by type |
 | `next start` with the p/nt scan file, every route by curl | pages 200 (404 for `/seal/99` and an unknown URL), API JSON with CORS, badges `image/svg+xml` with `s-maxage=300`, share images `image/png`, 400 and 404 JSON for bad input |
 | `python3 tool/scan.py selftest` | `scan selftest: PASS` |
 | `python3 tool/scan.py run --prefix gno.land/p/nt/` | 31 packages: 28 pass, 2 no tests, 1 timeout (`bptree/v0`), 780 tests passed |

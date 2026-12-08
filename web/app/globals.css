@@ -3422,3 +3422,34 @@ kbd {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.toasts[popover] {
+  inset: auto 20px 20px auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  width: auto;
+  height: auto;
+  color: inherit;
+}
+
+.toasts[popover]:not(:popover-open) {
+  display: none;
+}
+
+.toasts[popover]:popover-open {
+  display: grid;
+}
+
+.spinner-inverse {
+  width: 15px;
+  height: 15px;
+  border-color: color-mix(in srgb, var(--bg) 35%, transparent);
+  border-top-color: var(--bg);
+}
+
+.wallet-dialog .callout {
+  margin: 0;
+}

@@ -81,9 +81,10 @@ function ActionDialog({ action, onClose }: { action: Action; onClose: () => void
     const args = build();
     if (!args) return;
     setBusy(true);
-    const done = await callRealm(FUNCTIONS[action.kind], args.map(([, value]) => value));
+    const result = await callRealm(FUNCTIONS[action.kind], args.map(([, value]) => value));
     setBusy(false);
-    if (done) dialog.current?.close();
+    if (result.ok) dialog.current?.close();
+    else setProblem(result.error);
   };
 
   const mismatch = action.kind === "confirm" && action.digest && action.digest !== action.sealHash;

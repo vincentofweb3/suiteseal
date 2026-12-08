@@ -589,3 +589,32 @@ export function isoFromUnix(seconds: number | null | undefined): string | null {
   if (!seconds || !Number.isFinite(seconds)) return null;
   return new Date(seconds * 1000).toISOString();
 }
+
+export interface WalletResponse {
+  status?: string;
+  type?: string;
+  message?: string;
+}
+
+export function walletAccepted(response: WalletResponse | null | undefined): boolean {
+  return response?.status === "success" || response?.type === "ALREADY_CONNECTED";
+}
+
+export function walletProblem(response: WalletResponse | null | undefined): string {
+  switch (response?.type) {
+    case "NO_ACCOUNT":
+      return "Adena has no account yet. Open Adena, finish creating or importing a wallet, then try again.";
+    case "CONNECTION_REJECTED":
+      return "The connection was rejected in Adena. Try again and press Connect in the Adena window.";
+    case "UNRESOLVED_TRANSACTION_EXISTS":
+      return "Another Adena window is still open. Finish or close it, then try again.";
+    case "NOT_CONNECTED":
+      return "SuiteSeal is not connected to Adena yet. Connect the wallet first.";
+    case "TRANSACTION_REJECTED":
+      return "The transaction was rejected in Adena.";
+    case "UNADDED_NETWORK":
+      return "This network is not added in Adena.";
+    default:
+      return response?.message || "Adena did not complete the request.";
+  }
+}

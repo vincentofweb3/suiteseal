@@ -30,7 +30,7 @@ function Avatar({ address, size = 22 }: { address: string; size?: number }) {
 }
 
 function WalletDialog() {
-  const { adena, connecting, walletOpen, closeWallet, connect } = useApp();
+  const { adena, connecting, walletOpen, walletError, closeWallet, connect, recheck } = useApp();
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -39,6 +39,8 @@ function WalletDialog() {
     if (walletOpen && !element.open) element.showModal();
     if (!walletOpen && element.open) element.close();
   }, [walletOpen]);
+
+  const label = adena === "present" ? "Detected" : adena === "missing" ? "Not detected" : "Looking…";
 
   return (
     <dialog ref={dialog} className="dialog wallet-dialog" onClose={closeWallet} aria-labelledby="wallet-title">
@@ -49,6 +51,11 @@ function WalletDialog() {
         </button>
       </div>
       <div className="dialog-body">
+        {walletError ? (
+          <p className="callout callout-warn" role="alert">
+            {walletError}
+          </p>
+        ) : null}
         <p>
           Browsing, inspecting packages and copying badges need no wallet. A wallet only signs what you add to the registry on {config.network}: a seal, a confirmation, a
           dispute or a request.
@@ -61,24 +68,29 @@ function WalletDialog() {
             <strong>Adena</strong>
             <span>The browser extension wallet for Gno.land</span>
           </span>
-          <span className={`wallet-state state-${adena}`}>{adena === "present" ? "Detected" : adena === "missing" ? "Not installed" : "Checking…"}</span>
+          <span className={`wallet-state state-${adena}`}>{label}</span>
           {adena === "missing" ? (
             <a className="btn btn-seal btn-sm" href={ADENA_SITE} target="_blank" rel="noopener noreferrer">
               Install ↗
             </a>
           ) : (
             <button className="btn btn-seal btn-sm" type="button" disabled={connecting || adena === "checking"} onClick={() => connect()}>
-              {connecting ? "Approve in Adena…" : "Connect"}
+              {connecting ? "Waiting…" : adena === "checking" ? "Looking…" : walletError ? "Try again" : "Connect"}
             </button>
           )}
         </div>
+        {connecting ? (
+          <p className="callout callout-info small" role="status">
+            A small Adena window opens next to this one. Approve SuiteSeal there. If you do not see it, click the Adena icon in the browser toolbar.
+          </p>
+        ) : null}
         {adena === "missing" ? (
           <p className="muted small">
-            Installed it just now?{" "}
-            <button className="link-btn" type="button" onClick={() => connect()}>
+            Already installed?{" "}
+            <button className="link-btn" type="button" onClick={recheck}>
               Check again
-            </button>{" "}
-            or reload the page.
+            </button>
+            . Adena adds itself to a page when the page loads, so reload after installing or enabling it.
           </p>
         ) : null}
         <ul className="wallet-facts">
@@ -200,8 +212,8 @@ export function ConnectButton() {
         </button>
       ) : (
         <button type="button" className="btn btn-dark wallet-connect" disabled={connecting} onClick={openWallet}>
-          <WalletGlyph />
-          <span>{connecting ? "Connecting…" : "Connect wallet"}</span>
+          {connecting ? <span className="spinner spinner-inverse" aria-hidden="true" /> : <WalletGlyph />}
+          <span>{connecting ? "Approve in Adena…" : "Connect wallet"}</span>
         </button>
       )}
       {menu && wallet ? <WalletMenu onClose={() => setMenu(false)} /> : null}
