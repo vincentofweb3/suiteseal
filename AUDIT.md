@@ -140,7 +140,16 @@ addresses confirm or dispute it.
     checker run on the chain's copy printed **24 passed** for the same hash, and the latest
     scan also counted 24. The checker therefore plans `DISPUTE seal #3: test count differs`.
     The 82 was carried over from avl by hand. SuiteSeal caught it, as it is meant to, but the
-    seal is wrong and its sealer has to withdraw it `[UNKNOWN until the Withdraw lands]`.
+    seal was wrong. Its sealer withdrew it from the site with Adena: the realm reports seal #3
+    as `withdrawn` and the package as `unsealed`
+    `[VERIFIED: vm/qrender json/seal/3 and json/pkg/… on 2026-12-08]`.
+  - Right after that withdrawal the site still showed "Sealed". Adena 1.23.1 broadcasts with
+    `broadcast_tx_sync` unless the request carries `commit: true`
+    `[VERIFIED: local file assets/auto-lock-timer-*.js and popup.html-*.js of the extension]`.
+    So the site refreshed before the block, cached the old state for 30 seconds, and would also
+    have called a transaction "recorded" when the realm rejected it inside the block. Signing now
+    sends `commit: true`, so Adena waits for the block and returns the realm's error. The watcher
+    also refreshes on status changes of recent seals, withdrawals included.
   - The web app had no way to withdraw a seal and accepted any count. It now shows **Withdraw**
     instead of Confirm and Dispute when the connected address is the sealer. The Seal dialog
     fills in the latest scan's count for the same hash, warns when the typed count differs, and

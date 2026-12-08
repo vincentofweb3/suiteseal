@@ -30,8 +30,9 @@ interface AdenaWallet {
     memo?: string;
     gasFee?: number;
     gasWanted?: number;
+    commit?: boolean;
     networkInfo?: { chainId: string; rpcUrl: string };
-  }): Promise<AdenaResponse<{ hash?: string; height?: string | number; log?: string; error?: { message?: string } }>>;
+  }): Promise<AdenaResponse<{ hash?: string; height?: string | number; log?: string; error?: string | { message?: string } | null }>>;
 }
 
 declare global {
@@ -297,6 +298,7 @@ export function Providers({ children }: { children: ReactNode }) {
             memo: "suiteseal",
             gasFee: Number.parseInt(config.gasFee, 10) || 30000,
             gasWanted: Number.parseInt(config.gasWanted, 10) || 30000000,
+            commit: true,
             networkInfo: { chainId: config.chainId, rpcUrl: config.rpc },
           }),
           CONNECT_TIMEOUT_MS,
@@ -310,7 +312,10 @@ export function Providers({ children }: { children: ReactNode }) {
           void refreshBalance(current.address);
           return { ok: true };
         }
-        const detail = response.data?.log ? summarizeAbciLog(response.data.log) : response.data?.error?.message || walletProblem(response);
+        const error = response.data?.error;
+        const detail = response.data?.log
+          ? summarizeAbciLog(response.data.log)
+          : (typeof error === "string" ? error : error?.message) || walletProblem(response);
         return { ok: false, error: detail };
       } catch (error) {
         return { ok: false, error: String((error as Error)?.message ?? error) };

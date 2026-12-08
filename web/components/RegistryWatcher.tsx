@@ -8,7 +8,8 @@ import { useApp } from "./Providers";
 const EVERY_MS = 20_000;
 
 function fingerprint(summary: RegistrySummary): string {
-  return [summary.seals, summary.confirmations, summary.disputes, summary.open_requests, summary.closed_requests, summary.homepage ?? ""].join(":");
+  const latest = (summary.latest ?? []).map((seal) => `${seal.id}.${seal.status}.${seal.confirmations?.length ?? 0}.${seal.disputes?.length ?? 0}`);
+  return [summary.seals, summary.confirmations, summary.disputes, summary.open_requests, summary.closed_requests, summary.homepage ?? "", ...latest].join(":");
 }
 
 function describe(previous: RegistrySummary, next: RegistrySummary): string {
@@ -19,6 +20,8 @@ function describe(previous: RegistrySummary, next: RegistrySummary): string {
   if (next.confirmations > previous.confirmations) return "A seal was just confirmed on chain";
   if (next.disputes > previous.disputes) return "A seal was just disputed on chain";
   if (next.open_requests > previous.open_requests) return "A new verification request was opened";
+  const withdrawn = (next.latest ?? []).find((seal) => seal.status === "withdrawn" && previous.latest?.some((before) => before.id === seal.id && before.status !== "withdrawn"));
+  if (withdrawn) return `Seal #${withdrawn.id} was withdrawn by its sealer`;
   return "The registry changed on chain";
 }
 

@@ -129,6 +129,7 @@ test("abci envelopes decode and errors summarize", () => {
     (error: unknown) => error instanceof QueryError && error.message === "package not found" && !error.transient,
   );
   assert.equal(summarizeAbciLog(""), "query failed");
+  assert.equal(summarizeAbciLog("--= Error =--\nData: suiteseal: test count does not match the seal\nMsg Traces:"), "suiteseal: test count does not match the seal");
   assert.ok(isNotFound(new QueryError("package not found")) && !isNotFound(new QueryError("rpc answered HTTP 502", true)));
 });
 

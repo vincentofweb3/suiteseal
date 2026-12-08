@@ -218,7 +218,7 @@ export function summarizeAbciLog(log: unknown): string {
     if (match) return match[1].trim();
   }
   const first = lines.find((line) => line.trim() && !line.startsWith("--="));
-  return first ? first.trim() : "query failed";
+  return first ? first.trim().replace(/^Data:\s*/, "") : "query failed";
 }
 
 export class QueryError extends Error {
