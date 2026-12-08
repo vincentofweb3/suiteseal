@@ -111,6 +111,12 @@ addresses confirm or dispute it.
   - Every route has a loading skeleton; the stats count up; relative times tick.
   - A registry watcher refreshes the open page when the chain changes.
   - The recent-seals table no longer clips its last column.
+- **Theme toggle, 2026-12-08.** A header button switches between light and dark, and a footer
+  selector offers System, Light and Dark. In headless Chromium, with the OS in light and in dark
+  mode, each switch changed the body background between `rgb(246, 245, 241)` and
+  `rgb(18, 18, 20)`. The choice was stored, applied by `DOMContentLoaded` on the next page, and
+  System cleared it. There were no hydration warnings. The header stays on one row at 360, 390
+  and 430 px.
 - **Wallet connection fixed, 2026-12-08.** With Adena installed, the user could not connect. A
   reading of Adena 1.23.1, the version in the Chrome Web Store, showed that Adena adds
   `window.adena` with a 2.4 MB script, after the page loads and asynchronously. The app stopped

@@ -8,8 +8,10 @@ import { LivePill } from "@/components/LivePill";
 import { NavLinks } from "@/components/NavLinks";
 import { Providers } from "@/components/Providers";
 import { RegistryWatcher } from "@/components/RegistryWatcher";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { config } from "@/lib/config";
 import { gnowebLink } from "@/lib/core";
+import { THEME_BOOT } from "@/lib/theme";
 import "./globals.css";
 
 const description =
@@ -34,7 +36,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   const realm = gnowebLink(config, config.registry);
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+      </head>
       <body>
         <Providers>
           <a className="skip" href="#main">
@@ -49,6 +54,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <NavLinks realm={realm} />
               <div className="topbar-actions">
                 <LivePill network={config.network} chainId={config.chainId} rpc={config.rpc} />
+                <ThemeToggle />
                 <ConnectButton />
               </div>
             </div>

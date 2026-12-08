@@ -5,6 +5,7 @@ import { config } from "@/lib/config";
 import { gnowebLink, plural, sourceLink } from "@/lib/core";
 import { getScan } from "@/lib/scan";
 import { BrandMark } from "./BrandMark";
+import { ThemeSwitch } from "./ThemeToggle";
 import { TimeAgo } from "./TimeAgo";
 
 type FooterLink = { label: string; href: string | null; external?: boolean };
@@ -131,6 +132,7 @@ export function Footer() {
         <div className="footer-bottom">
           <span>© 2026 SuiteSeal · An independent community project, not run or endorsed by Gno.land.</span>
           <span className="footer-meta">
+            <ThemeSwitch />
             <span className="mono">{config.chainId}</span>
             {commit ? (
               <a className="mono" href={`${config.repo}/commit/${commit}`} target="_blank" rel="noopener noreferrer" title="The commit this site was built from">

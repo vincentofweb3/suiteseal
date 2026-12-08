@@ -271,7 +271,12 @@ assets/*.js of the extension downloaded on 2026-12-08]`.
 ### Styling
 
 There is one stylesheet, [`globals.css`](../web/app/globals.css), with colour tokens in `:root`, a
-dark palette under `prefers-color-scheme: dark`, and a global `prefers-reduced-motion` rule. It
+dark palette under `prefers-color-scheme: dark`, and a global `prefers-reduced-motion` rule.
+Visitors can override the OS. The header's sun/moon button and the footer's System, Light and
+Dark selector set `data-theme` on `<html>`, which beats the media query, and the choice is saved
+under `suiteseal.theme`. A small inline script in `<head>` applies the saved choice before the
+first paint, so there is no flash. Where the browser supports view transitions, the new theme
+spreads out as a circle from the button. It
 has no CSS framework. Every page was checked for horizontal overflow at 390 px. That uncovered a
 recurring cause: grids whose implicit tracks grow with long code lines. The fix is
 `grid-template-columns: minmax(0, 1fr)` on those containers.
