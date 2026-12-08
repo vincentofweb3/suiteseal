@@ -7,13 +7,16 @@ import { Notice } from "@/components/Notice";
 import { CountUp } from "@/components/CountUp";
 import { SealTable } from "@/components/SealTable";
 import { SearchBox } from "@/components/SearchBox";
-import { pickSpotlight, Spotlight } from "@/components/Spotlight";
-import { getPackageState, getRequests, getSummary, type Loaded } from "@/lib/chain";
+import { CheckReplay, type ReplayRun } from "@/components/CheckReplay";
+import { pickSpotlights, reelItem, registryView } from "@/components/Spotlight";
+import { SpotlightReel } from "@/components/SpotlightReel";
+import { getPackageState, getRequests, getSummary } from "@/lib/chain";
 import { config } from "@/lib/config";
-import { plural, relativeTime, shortAddress, type PackageState, type ScanDocument, type ScanEntry } from "@/lib/core";
-import { getScan } from "@/lib/scan";
+import { plural, relativeTime, shortAddress, type ScanDocument, type ScanEntry } from "@/lib/core";
+import { getScan, scanEntryOf } from "@/lib/scan";
 
 const LIST_SIZE = 6;
+const REEL_SIZE = 4;
 const FALLBACK_EXAMPLE = "gno.land/p/nt/avl/v0";
 
 function Stat({ value, label, caption, decimals = 0, suffix = "" }: { value: number | null; label: string; caption: string; decimals?: number; suffix?: string }) {
@@ -65,8 +68,30 @@ function PackageList({ entries, kind }: { entries: ScanEntry[]; kind: "pass" | "
 export default async function HomePage() {
   await connection();
   const [summary, requests, scan] = await Promise.all([getSummary(), getRequests(), getScan()]);
-  const spotlight = pickSpotlight(scan);
-  const spotlightState: Loaded<PackageState | null> | null = spotlight ? await getPackageState(spotlight.pkg_path) : null;
+  const picks = pickSpotlights(scan, REEL_SIZE);
+  const replayEntry = scanEntryOf(scan, FALLBACK_EXAMPLE);
+  const [pickStates, replayState] = await Promise.all([
+    Promise.all(picks.map((entry) => getPackageState(entry.pkg_path))),
+    replayEntry ? getPackageState(FALLBACK_EXAMPLE) : Promise.resolve(null),
+  ]);
+  const reel = picks.map((entry, position) => reelItem(entry, pickStates[position]));
+  const spotlight = picks[0] ?? null;
+  const replay: ReplayRun | null =
+    scan && replayEntry && replayState && replayEntry.result === "pass"
+      ? {
+          pkgPath: replayEntry.pkg_path,
+          chainId: scan.chain_id,
+          rpcHost: new URL(config.rpc).host.replace(/:443$/, ""),
+          files: replayEntry.files ?? 0,
+          testFiles: replayEntry.test_files ?? 0,
+          bytes: replayEntry.bytes ?? 0,
+          sourceHash: replayEntry.source_hash ?? "",
+          toolchain: scan.toolchain,
+          passed: replayEntry.passed ?? 0,
+          seconds: replayEntry.seconds ?? null,
+          registry: registryView(replayState),
+        }
+      : null;
   const registry = summary.ok ? summary.data : null;
   const openRequests = requests.ok ? requests.data : [];
   const example = spotlight?.pkg_path ?? FALLBACK_EXAMPLE;
@@ -104,8 +129,8 @@ export default async function HomePage() {
             ))}
           </div>
         </div>
-        {spotlight && spotlightState && scan ? (
-          <Spotlight entry={spotlight} chainId={scan.chain_id} toolchain={scan.toolchain} state={spotlightState} />
+        {reel.length && scan ? (
+          <SpotlightReel items={reel} chainId={scan.chain_id} toolchain={scan.toolchain} />
         ) : (
           <article className="spot spot-empty">
             <div className="spot-head">
@@ -302,28 +327,32 @@ export default async function HomePage() {
           <p className="eyebrow">How it works</p>
           <h2>Three steps, no trusted party</h2>
         </div>
-        <div className="steps">
-          <article className="step">
-            <span className="step-num">1</span>
-            <h3>Fetch from the chain</h3>
-            <p>
-              Every file of the package is downloaded with <code>vm/qfile</code>: the bytes the VM runs, test files included. Nothing comes from a repository the author
-              controls.
-            </p>
-          </article>
-          <article className="step">
-            <span className="step-num">2</span>
-            <h3>Re-run the tests</h3>
-            <p>
-              The checker runs <code>gno test</code> on that copy and digests the source into one sha256 <em>source hash</em>. Your browser can recompute the same hash.
-            </p>
-          </article>
-          <article className="step">
-            <span className="step-num">3</span>
-            <h3>Seal, confirm, dispute</h3>
-            <p>The first verifier records a seal. Others repeat the check: a confirmation must carry the same hash and test count, or the realm rejects it.</p>
-          </article>
-        </div>
+        {replay ? (
+          <CheckReplay run={replay} />
+        ) : (
+          <div className="steps">
+            <article className="step">
+              <span className="step-num">1</span>
+              <h3>Fetch from the chain</h3>
+              <p>
+                Every file of the package is downloaded with <code>vm/qfile</code>: the bytes the VM runs, test files included. Nothing comes from a repository the author
+                controls.
+              </p>
+            </article>
+            <article className="step">
+              <span className="step-num">2</span>
+              <h3>Re-run the tests</h3>
+              <p>
+                The checker runs <code>gno test</code> on that copy and digests the source into one sha256 <em>source hash</em>. Your browser can recompute the same hash.
+              </p>
+            </article>
+            <article className="step">
+              <span className="step-num">3</span>
+              <h3>Seal, confirm, dispute</h3>
+              <p>The first verifier records a seal. Others repeat the check: a confirmation must carry the same hash and test count, or the realm rejects it.</p>
+            </article>
+          </div>
+        )}
         <CodeBlock
           title="Run a check yourself"
           code={`git clone ${config.repo} && cd suiteseal\n./scripts/install-gno.sh\npython3 tool/suiteseal.py check --pkgpath ${FALLBACK_EXAMPLE}`}

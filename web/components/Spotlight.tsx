@@ -1,125 +1,54 @@
-import Link from "next/link";
 import type { Loaded } from "@/lib/chain";
-import { bestSealOf, formatBytes, plural, relativeTime, shortHash, statusOf, type PackageState, type ScanDocument, type ScanEntry } from "@/lib/core";
+import { bestSealOf, statusOf, type PackageState, type ScanDocument, type ScanEntry, type Tone } from "@/lib/core";
 
 const TIDY_PATH = 46;
 
-export function pickSpotlight(scan: ScanDocument | null): ScanEntry | null {
-  if (!scan) return null;
-  const passing = scan.packages.filter((entry) => entry.result === "pass" && (entry.passed ?? 0) >= 8 && (entry.test_files ?? 0) > 0);
+export type RegistryView =
+  | { kind: "missing" }
+  | { kind: "error" }
+  | { kind: "none" }
+  | { kind: "sealed"; sealId: number; label: string; tone: Tone; confirmations: number };
+
+export interface ReelItem {
+  pkgPath: string;
+  files: number;
+  testFiles: number;
+  bytes: number;
+  sourceHash: string;
+  passed: number;
+  seconds: number | null;
+  scannedAt: string;
+  registry: RegistryView;
+}
+
+export function pickSpotlights(scan: ScanDocument | null, count: number): ScanEntry[] {
+  if (!scan) return [];
+  const passing = scan.packages.filter((entry) => entry.result === "pass" && (entry.passed ?? 0) >= 8 && (entry.test_files ?? 0) > 0 && entry.source_hash);
   const tidy = passing.filter((entry) => entry.pkg_path.length <= TIDY_PATH);
-  const pool = tidy.length ? tidy : passing;
-  if (!pool.length) return null;
-  return pool[Math.floor(Math.random() * pool.length)];
+  const pool = (tidy.length >= count ? tidy : passing).slice();
+  const picked: ScanEntry[] = [];
+  while (pool.length && picked.length < count) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  return picked;
 }
 
-function SealLine({ entry, state }: { entry: ScanEntry; state: Loaded<PackageState | null> }) {
-  const page = `/pkg/${entry.pkg_path}`;
-  if (!state.ok) {
-    return (
-      <li className="spot-step spot-next">
-        <span className="spot-icon" aria-hidden="true">
-          ○
-        </span>
-        <div>
-          <strong>Seal it on Gno.land</strong>
-          <span>{state.missing ? "The registry realm is going live; seals will show here." : "The registry could not be read just now."}</span>
-        </div>
-      </li>
-    );
-  }
+export function registryView(state: Loaded<PackageState | null>): RegistryView {
+  if (!state.ok) return state.missing ? { kind: "missing" } : { kind: "error" };
   const best = bestSealOf(state.data);
+  if (!best) return { kind: "none" };
   const status = statusOf(state.data?.status);
-  if (!best) {
-    return (
-      <li className="spot-step spot-next">
-        <span className="spot-icon" aria-hidden="true">
-          ○
-        </span>
-        <div>
-          <strong>Not sealed yet</strong>
-          <span>
-            <Link href={page}>Be the first verifier →</Link>
-          </span>
-        </div>
-      </li>
-    );
-  }
-  return (
-    <li className={`spot-step spot-${status.tone}`}>
-      <span className="spot-icon" aria-hidden="true">
-        ✓
-      </span>
-      <div>
-        <strong>
-          {status.label} on chain as seal #{best.id}
-        </strong>
-        <span>{plural(best.confirmations.length, "independent confirmation")}</span>
-      </div>
-    </li>
-  );
+  return { kind: "sealed", sealId: best.id, label: status.label, tone: status.tone, confirmations: best.confirmations?.length ?? 0 };
 }
 
-export function Spotlight({ entry, chainId, toolchain, state }: { entry: ScanEntry; chainId: string; toolchain: string; state: Loaded<PackageState | null> }) {
-  const page = `/pkg/${entry.pkg_path}`;
-  return (
-    <article className="spot" aria-label={`Latest scan result for ${entry.pkg_path}`}>
-      <div className="spot-head">
-        <span className="spot-kicker">
-          <span className="live-dot" aria-hidden="true" />
-          From the latest scan
-        </span>
-        <span className="spot-time">{relativeTime(entry.scanned_at)}</span>
-      </div>
-      <Link className="spot-path" href={page}>
-        {entry.pkg_path}
-      </Link>
-      <ol className="spot-steps">
-        <li className="spot-step spot-good">
-          <span className="spot-icon" aria-hidden="true">
-            ✓
-          </span>
-          <div>
-            <strong>Fetched from {chainId}</strong>
-            <span>
-              {plural(entry.files ?? 0, "file")} · {plural(entry.test_files ?? 0, "test file")}
-              {entry.bytes ? ` · ${formatBytes(entry.bytes)}` : ""}
-            </span>
-          </div>
-        </li>
-        <li className="spot-step spot-good">
-          <span className="spot-icon" aria-hidden="true">
-            ✓
-          </span>
-          <div>
-            <strong>Hashed the chain&apos;s copy</strong>
-            <span className="mono" title={entry.source_hash}>
-              {entry.source_hash ? shortHash(entry.source_hash) : "–"}
-            </span>
-          </div>
-        </li>
-        <li className="spot-step spot-good">
-          <span className="spot-icon" aria-hidden="true">
-            ✓
-          </span>
-          <div>
-            <strong>{plural(entry.passed ?? 0, "test")} passed</strong>
-            <span>
-              {toolchain}
-              {entry.seconds !== undefined ? ` · ${entry.seconds}s` : ""}
-            </span>
-          </div>
-        </li>
-        <SealLine entry={entry} state={state} />
-      </ol>
-      <div className="spot-foot">
-        <span className="badge-preview">
-          <img src={`/badge/${entry.pkg_path}?type=scan`} alt="Tests on chain badge" height={20} />
-        </span>
-        <Link className="link-sm" href={page}>
-          Open the package →
-        </Link>
-      </div>
-    </article>
-  );
+export function reelItem(entry: ScanEntry, state: Loaded<PackageState | null>): ReelItem {
+  return {
+    pkgPath: entry.pkg_path,
+    files: entry.files ?? 0,
+    testFiles: entry.test_files ?? 0,
+    bytes: entry.bytes ?? 0,
+    sourceHash: entry.source_hash ?? "",
+    passed: entry.passed ?? 0,
+    seconds: entry.seconds ?? null,
+    scannedAt: entry.scanned_at,
+    registry: registryView(state),
+  };
 }
