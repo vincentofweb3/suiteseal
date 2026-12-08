@@ -24,6 +24,7 @@ workflow run 47775994818]`.
 | Network | Gno.land testnet Onyx, chain id `onyx-1` `[VERIFIED: gnoconnect meta tags served by https://onyx.testnets.gno.land on 2026-12-06]` |
 | Toolchain | gno v1.8.0 release binaries, checksum-verified `[VERIFIED: https://github.com/gnolang/gno/releases/tag/v1.8.0]` |
 | Checks | 25 realm tests, checker and scanner selftests, web unit tests, script checks: `./scripts/check.sh`; typecheck and production build of the web app in CI |
+| Help test it | **[`docs/TESTER-GUIDE.md`](docs/TESTER-GUIDE.md)**: install Adena, claim test GNOT, connect, re-run a seal's tests on your own machine and confirm or dispute it on chain |
 
 ## Why this matters
 
@@ -253,6 +254,7 @@ scripts/check.sh           every offline check
 scripts/deploy.sh          test, publish, re-test from the chain, self-seal; --dry-run, --estimate
 scripts/verify-onchain.sh  the registry's view of a package next to the chain's source
 docs/DEPLOY.md             the deployment runbook
+docs/TESTER-GUIDE.md       step-by-step guide for builders who help test SuiteSeal
 docs/DEMO.md               the video shot list
 docs/FACTS.md              every external claim with its source
 AUDIT.md                   what ran, what did not, and the risks

@@ -43,6 +43,7 @@ function columns(): Array<{ title: string; links: FooterLink[] }> {
       title: "Project",
       links: [
         { label: "Source code", href: config.repo, external: true },
+        { label: "Tester guide", href: `${config.repo}/blob/main/docs/TESTER-GUIDE.md`, external: true },
         { label: "Report an issue", href: `${config.repo}/issues`, external: true },
         { label: "Deployment record", href: `${config.repo}/blob/${commit || "main"}/attestations/deployment.json`, external: true },
         { label: "Raw scan data", href: `${config.repo}/releases/tag/scan-latest`, external: true },
