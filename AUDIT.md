@@ -131,6 +131,23 @@ addresses confirm or dispute it.
     showed the account `g1cu5vpj…hx8s` on Onyx testnet `[VERIFIED: screenshot from the user,
     2026-12-08]`. This wallet belongs to the project's author, like the deployer, so seals it
     signs are the author's own and it must not confirm seal #1.
+- **The author's first seals from the web app, 2026-12-08.** The second wallet,
+  `g1cu5vpj0k0stgpd59h4mm24pqz2pkv2wngphx8s`, signed two seals through Adena on the site
+  `[VERIFIED: /api/seal/2 and /api/seal/3 on 2026-12-08]`. Both are the author's own:
+  - Seal #2, `gno.land/p/nt/avl/v0`, block 1,710,553: 82 tests, 10 files, hash `919bd770…7473`.
+    The checker run on this machine printed the same.
+  - Seal #3, `gno.land/r/nym-headcount001/headcount`, block 1,710,572, claims **82** tests. The
+    checker run on the chain's copy printed **24 passed** for the same hash, and the latest
+    scan also counted 24. The checker therefore plans `DISPUTE seal #3: test count differs`.
+    The 82 was carried over from avl by hand. SuiteSeal caught it, as it is meant to, but the
+    seal is wrong and its sealer has to withdraw it `[UNKNOWN until the Withdraw lands]`.
+  - The web app had no way to withdraw a seal and accepted any count. It now shows **Withdraw**
+    instead of Confirm and Dispute when the connected address is the sealer. The Seal dialog
+    fills in the latest scan's count for the same hash, warns when the typed count differs, and
+    signs only after the sealer ticks that their own checker printed that number. Tested with a
+    stand-in wallet using the sealer's address: `Withdraw(3)` was sent; another address saw
+    Confirm and Dispute; on `ufmt/v0` the count was filled with 122, typing 82 raised the
+    warning, and nothing was signed without the tick.
 
 ## The first transactions, 2026-12-07
 

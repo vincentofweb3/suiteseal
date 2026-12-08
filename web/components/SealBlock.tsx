@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatTime, shortAddress, shortHash, statusOf, type Seal } from "@/lib/core";
-import { ActionButton } from "./Actions";
 import { Badge } from "./Badge";
+import { SealActions } from "./SealActions";
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -77,18 +77,7 @@ export function SealBlock({ seal, digest, showPackage = false }: { seal: Seal; d
       ) : (
         <p className="muted small">No confirmations yet. A second verifier makes this seal count.</p>
       )}
-      {active ? (
-        <div className="row gap actions">
-          {matches === false ? null : (
-            <ActionButton
-              variant="dark"
-              label="Confirm"
-              action={{ kind: "confirm", pkgPath: seal.pkg_path, sealId: seal.id, sealHash: seal.source_hash, sealTests: seal.test_count, digest }}
-            />
-          )}
-          <ActionButton variant={matches === false ? "dark" : "ghost"} label="Dispute" action={{ kind: "dispute", pkgPath: seal.pkg_path, sealId: seal.id }} />
-        </div>
-      ) : null}
+      {active ? <SealActions seal={seal} digest={digest} /> : null}
     </section>
   );
 }

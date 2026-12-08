@@ -3453,3 +3453,25 @@ kbd {
 .wallet-dialog .callout {
   margin: 0;
 }
+
+.attest {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-soft);
+  cursor: pointer;
+}
+
+.attest input {
+  margin-top: 3px;
+  accent-color: var(--seal);
+}
+
+.own-seal {
+  flex: 1 1 220px;
+}

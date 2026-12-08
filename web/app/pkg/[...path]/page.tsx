@@ -138,7 +138,17 @@ export default async function PackagePage({ params }: Props) {
                 <div className="row gap actions">
                   {registry?.status !== "confirmed" && source.ok ? <ActionButton label="Request verification" action={{ kind: "request", pkgPath }} /> : null}
                   {canSeal && digest && source.ok ? (
-                    <ActionButton variant="seal" label="Seal this source" action={{ kind: "seal", pkgPath, digest, fileCount: source.data.files.length }} />
+                    <ActionButton
+                      variant="seal"
+                      label="Seal this source"
+                      action={{
+                        kind: "seal",
+                        pkgPath,
+                        digest,
+                        fileCount: source.data.files.length,
+                        scanTests: scanEntry && scanEntry.result === "pass" && scanEntry.source_hash === digest ? (scanEntry.passed ?? null) : null,
+                      }}
+                    />
                   ) : null}
                 </div>
               </>
