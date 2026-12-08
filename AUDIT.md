@@ -126,8 +126,11 @@ addresses confirm or dispute it.
   - A stand-in `window.adena` that appears 4 seconds after load and returns Adena's real response
     shapes passed approve, `NO_ACCOUNT`, `CONNECTION_REJECTED`, `UNADDED_NETWORK`, a rejected
     `Confirm` and no wallet at all.
-  - Running the real extension in a browser was not permitted in this environment, so a real
-    Adena connection is still `[UNKNOWN]` until the user confirms it.
+  - Running the real extension in a browser was not permitted in this environment.
+  - After the fix, the user connected Adena in Brave to https://suiteseal.vercel.app. The header
+    showed the account `g1cu5vpj…hx8s` on Onyx testnet `[VERIFIED: screenshot from the user,
+    2026-12-08]`. This wallet belongs to the project's author, like the deployer, so seals it
+    signs are the author's own and it must not confirm seal #1.
 
 ## The first transactions, 2026-12-07
 
