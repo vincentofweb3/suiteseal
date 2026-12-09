@@ -111,6 +111,20 @@ addresses confirm or dispute it.
   - Every route has a loading skeleton; the stats count up; relative times tick.
   - A registry watcher refreshes the open page when the chain changes.
   - The recent-seals table no longer clips its last column.
+- **First outside tester, 2026-12-09.** A builder the author reports as a different person
+  `[ASSUMPTION: reported by the author]` followed the tester guide on a phone, and the author
+  passed on two of his screenshots `[VERIFIED: screenshots shared by the author, 2026-12-09]`:
+  - A mobile browser with Adena connected to the site as `g1msfsjd…nxgx` on Onyx testnet.
+    That is the first wallet connection outside the author's own machine.
+  - On `/pkg/gno.land/p/nt/avl/v0`, **Re-check in my browser** reported that the browser
+    fetched the files from `rpc.onyx.testnets.gno.land` and got the same hash,
+    `919bd77079e779002564bf62c524f86683994602c1f711c8ff01df4e897a7473`, from 10 files. That is
+    an independent recomputation of the source hash, on his device.
+  - The API playground returned `200` for `/api/pkg/gno.land/p/nt/avl/v0`.
+  - Nothing was written on chain: seals #1 and #2 still have 0 confirmations, and the registry
+    lists only the author's two addresses as verifiers `[VERIFIED: vm/qrender json and
+    json/seal/1, json/seal/2 on 2026-12-09]`. Confirming needs the checker, which runs on a
+    computer, not a phone.
 - **Theme toggle, 2026-12-08.** A header button switches between light and dark, and a footer
   selector offers System, Light and Dark. In headless Chromium, with the OS in light and in dark
   mode, each switch changed the body background between `rgb(246, 245, 241)` and
