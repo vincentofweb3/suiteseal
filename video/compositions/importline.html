@@ -1,0 +1,57 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #0d1117; }
+    #imp-editor { position: absolute; left: 260px; top: 140px; width: 1400px; height: 640px; border-radius: 18px; background: #0d1117; border: 1px solid #30363d; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); overflow: hidden; }
+    #imp-bar { height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 22px; background: #161b22; border-bottom: 1px solid #30363d; }
+    #imp-bar i { width: 13px; height: 13px; border-radius: 50%; background: #3a3f48; }
+    #imp-bar i:nth-child(1) { background: #ff5f57; }
+    #imp-bar i:nth-child(2) { background: #febc2e; }
+    #imp-bar i:nth-child(3) { background: #28c840; }
+    #imp-bar span { margin-left: 14px; font: 400 28px "JetBrains Mono", monospace; color: #8b949e; }
+    #imp-code { padding: 40px; font: 400 34px/56px "JetBrains Mono", monospace; color: #e6edf3; white-space: pre; }
+    #imp-code .k { color: #ff7b72; }
+    #imp-code .s { color: #a5d6ff; }
+    #imp-code .f { color: #d2a8ff; }
+    #imp-hl { position: absolute; left: 0; right: 0; top: 376px; height: 56px; background: rgba(56, 139, 253, 0.16); border-left: 4px solid #388bfd; }
+    #imp-chip { position: absolute; left: 0; top: -28px; font: 400 48px/56px "JetBrains Mono", monospace; color: #e6edf3; white-space: pre; transform-origin: 0 50%; }
+    #imp-chip b { font-weight: 400; display: inline-block; }
+    #imp-title { position: absolute; left: 260px; top: 840px; font: 700 76px/1.1 Inter, sans-serif; letter-spacing: -0.02em; color: #f2f1ec; }
+    #imp-title span { display: inline-block; clip-path: inset(0 100% 0 0); }
+  </style>
+  <div id="root" data-composition-id="importline" data-width="1920" data-height="1080">
+    <div id="imp-editor">
+      <div id="imp-bar"><i></i><i></i><i></i><span>tavern.gno</span></div>
+      <div id="imp-hl"></div>
+      <div id="imp-code"><span class="k">package</span> tavern
+
+<span class="k">import</span> (
+	<span class="s">"strings"</span>
+
+	<span class="s">"<b id="imp-slot">gno.land/p/nt/avl/v0</b>"</span>
+)
+
+<span class="k">var</span> guests = avl.<span class="f">NewTree</span>()</div>
+    </div>
+    <div id="imp-chip" data-layout-allow-overlap><b id="imp-prefix">gno.land/</b>p/nt/avl/v0</div>
+    <div id="imp-title" class="clip" data-start="2.2" data-duration="5.8"><span>It's on chain. Does it pass its tests?</span></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const slot = { x: 260 + 40 + 4 * 20.4 + 20.4, y: 140 + 56 + 40 + 5 * 56 + 28, size: 34 };
+      tl.fromTo("#imp-editor", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.8, ease: "power2.out" }, 0.55);
+      tl.fromTo("#imp-prefix", { clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0%)", duration: 0.45, ease: "steps(9)" }, 0.15);
+      tl.fromTo("#imp-chip", { x: 848 - 9 * 0.6 * 34, y: 540, scale: 34 / 48, color: "#ffffff" }, { x: slot.x, y: slot.y, scale: slot.size / 48, color: "#a5d6ff", duration: 1.1, ease: "power2.inOut" }, 0.6);
+      tl.fromTo("#imp-slot", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 1.7);
+      tl.to("#imp-chip", { opacity: 0, duration: 0.01 }, 1.71);
+      tl.fromTo("#imp-hl", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.5, ease: "power3.out" }, 1.75);
+      tl.fromTo("#imp-editor", { scale: 1 }, { scale: 1.03, duration: 4.2, ease: "none", immediateRender: false }, 2.4);
+      tl.fromTo("#imp-title span", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "power3.out" }, 2.2);
+      tl.to("#imp-chip", { opacity: 1, duration: 0.01 }, 6.5);
+      tl.to("#imp-slot", { opacity: 0, duration: 0.01 }, 6.5);
+      tl.to("#imp-chip", { x: 672, y: 540, scale: 1, color: "#ffffff", duration: 1.2, ease: "power2.inOut" }, 6.6);
+      tl.to(["#imp-editor", "#imp-title"], { opacity: 0.12, duration: 0.8, ease: "power2.in" }, 6.8);
+      window.__timelines["importline"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,45 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f6f5f1; }
+    #gate-title { position: absolute; left: 96px; top: 72px; font: 700 76px/1.08 Inter, sans-serif; letter-spacing: -0.02em; color: #17171b; }
+    #gate-title span, #gate-title2 span { display: inline-block; clip-path: inset(0 100% 0 0); }
+    #gate-code { position: absolute; left: 96px; top: 220px; width: 1380px; padding: 34px 44px; background: #ffffff; border: 1px solid #e3e1da; border-radius: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.12); font: 400 32px/52px "JetBrains Mono", monospace; color: #17171b; white-space: pre; }
+    #gate-code .k { color: #b3261e; }
+    #gate-code .s { color: #11734b; }
+    #gate-code .f { color: #3346b8; font-weight: 700; }
+    #gate-code > div { opacity: 0; }
+    #gate-title2 { position: absolute; left: 96px; top: 690px; font: 700 56px/1.1 Inter, sans-serif; letter-spacing: -0.02em; color: #17171b; }
+    #gate-badges { position: absolute; left: 96px; top: 780px; display: flex; gap: 28px; }
+    #gate-badges img { height: 60px; width: auto; }
+    #gate-api { position: absolute; left: 96px; top: 864px; font: 400 28px/40px "JetBrains Mono", monospace; color: #3a3a42; white-space: pre; }
+    #gate-api b { color: #17171b; }
+    #gate-api .s { color: #11734b; }
+  </style>
+  <div id="root" data-composition-id="gate" data-width="1920" data-height="1080">
+    <div id="gate-title" class="clip" data-start="0.3" data-duration="13.7"><span>Your realm can refuse code nobody verified</span></div>
+    <div id="gate-code"><div><span class="k">import</span> suiteseal <span class="s">"gno.land/r/nym-suiteseal001/suiteseal/v0"</span></div><div> </div><div><span class="k">func</span> init() {</div><div>	<span class="k">if</span> !suiteseal.<span class="f">IsConfirmed</span>(<span class="s">"gno.land/p/nt/avl/v0"</span>, 1) {</div><div>		panic(<span class="s">"avl is not independently verified"</span>)</div><div>	}</div><div>}</div></div>
+    <div id="gate-title2" class="clip" data-start="6.6" data-duration="7.4"><span>Everyone else gets a badge and an API</span></div>
+    <div id="gate-badges" class="clip" data-start="7.4" data-duration="6.6"><img src="assets/stills/badge-avl.svg" alt="suiteseal: sealed" /><img src="assets/stills/badge-avl-scan.svg" alt="tests on chain: 82 passing" /></div>
+    <div id="gate-api" class="clip" data-start="7.6" data-duration="6.4"><b>$ curl -s suiteseal.vercel.app/api/pkg/gno.land/p/nt/avl/v0</b>
+{ "source":   { "hash": <span id="gate-h1" class="s">"919bd77079e7…897a7473"</span> },
+  "registry": { "state": { "status": <span id="gate-h2" class="s">"sealed"</span> } },
+  "scan":     { "entry": { "passed": <span id="gate-h3">82</span> } } }</div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const wipe = (selector, at, duration = 0.5) => tl.fromTo(selector, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration, ease: "power3.out" }, at);
+      wipe("#gate-title span", 0.3, 0.6);
+      tl.fromTo("#gate-code", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.9);
+      tl.fromTo("#gate-code > div", { opacity: 0 }, { opacity: 1, duration: 0.01, stagger: 0.22 }, 1.2);
+      tl.fromTo("#gate-code .f", { backgroundColor: "rgba(51,70,184,0)" }, { backgroundColor: "rgba(51,70,184,0.12)", duration: 0.4, ease: "power2.out" }, 3.4);
+      wipe("#gate-title2 span", 6.6);
+      tl.fromTo("#gate-badges img", { scale: 0.6, opacity: 0, transformOrigin: "0% 50%" }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.7)", stagger: 0.18 }, 7.4);
+      tl.fromTo("#gate-api", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.2, ease: "steps(60)" }, 7.6);
+      ["#gate-h1", "#gate-h2", "#gate-h3"].forEach((mark, index) => {
+        tl.fromTo(mark, { backgroundColor: "rgba(17,115,75,0)" }, { backgroundColor: "rgba(17,115,75,0.16)", duration: 0.4, ease: "power2.out" }, 9.6 + index * 1.1);
+      });
+      window.__timelines["gate"] = tl;
+    })();
+  </script>
+</template>

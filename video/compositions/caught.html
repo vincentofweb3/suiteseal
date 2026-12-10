@@ -1,0 +1,85 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f6f5f1; }
+    .c-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    .c-cam video, .c-cam img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: contain; }
+    .c-band { position: absolute; left: 96px; bottom: 72px; padding: 24px 38px; background: #17171b; color: #f6f5f1; font: 700 48px/1.15 Inter, sans-serif; letter-spacing: -0.01em; border-radius: 14px; }
+    .c-band span { display: inline-block; clip-path: inset(0 100% 0 0); }
+    #c-term-scene { position: absolute; inset: 0; background: #0d1117; }
+    #c-title { position: absolute; left: 96px; top: 72px; font: 700 72px/1.1 Inter, sans-serif; letter-spacing: -0.02em; color: #f2f1ec; }
+    #c-title span { display: inline-block; clip-path: inset(0 100% 0 0); }
+    #c-term { position: absolute; left: 96px; top: 210px; width: 1728px; height: 560px; border-radius: 18px; border: 1px solid #30363d; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); transform-origin: 50% 40%; }
+    .term-bar { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 22px; background: #161b22; border-bottom: 1px solid #30363d; }
+    .term-bar i { width: 13px; height: 13px; border-radius: 50%; background: #ff5f57; }
+    .term-bar i:nth-child(2) { background: #febc2e; }
+    .term-bar i:nth-child(3) { background: #28c840; }
+    .term-body { padding: 34px 44px; font: 400 30px/48px "JetBrains Mono", monospace; color: #e6edf3; white-space: pre; }
+    .term-body .muted { color: #8b949e; }
+    .term-body .ok { color: #3fb950; font-weight: 700; }
+    .term-body .bad { color: #ff7b72; font-weight: 700; }
+    .term-body .head { color: #fff; font-weight: 700; }
+    .term-body .run { color: #d2a8ff; }
+    #c-cmd span:last-child { display: inline-block; clip-path: inset(0 100% 0 0); }
+    .slot { position: relative; height: 48px; }
+    .slot > div { position: absolute; left: 0; top: 0; }
+    .spin { display: inline-block; width: 22px; height: 22px; border: 3px solid #30363d; border-top-color: #d2a8ff; border-radius: 50%; vertical-align: -3px; }
+    #c-nums { position: absolute; left: 96px; right: 96px; top: 250px; display: flex; gap: 140px; align-items: flex-end; }
+    .c-num b { display: block; font: 700 300px/0.9 Inter, sans-serif; letter-spacing: -0.04em; }
+    .c-num em { display: block; font: 400 48px/1.2 Inter, sans-serif; font-style: normal; color: #d0cfc9; margin-top: 18px; }
+    #c-claimed b { color: #8b949e; position: relative; }
+    #c-strike { position: absolute; left: -12px; right: -12px; top: 48%; height: 18px; background: #e2554a; transform-origin: 0 50%; }
+    #c-real b { color: #3fb950; }
+    #c-adena-scene { position: absolute; inset: 0; background: #f6f5f1; }
+    #c-adena { position: absolute; left: 300px; top: 120px; width: 528px; height: 840px; border-radius: 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25); }
+    #c-adena-text { position: absolute; left: 960px; top: 400px; max-width: 860px; font: 700 76px/1.08 Inter, sans-serif; letter-spacing: -0.02em; color: #17171b; }
+    #c-adena-text span { display: inline-block; clip-path: inset(0 100% 0 0); }
+  </style>
+  <div id="root" data-composition-id="caught" data-width="1920" data-height="1080">
+    <div id="c-cam-c" class="c-cam">
+      <video id="c-v-c" class="clip" src="assets/footage/seal3.mp4" data-start="19.8" data-duration="4.2" data-media-start="7" muted playsinline></video>
+    </div>
+    <div id="c-cam-a" class="c-cam">
+      <img id="c-v-a" class="clip" src="assets/stills/seal3-top.png" data-start="0" data-duration="4.2" alt="Seal #3 on the SuiteSeal site" />
+    </div>
+    <div id="c-l1" class="clip c-band" data-start="0.3" data-duration="3.9"><span>Our own seal #3 claimed 82 tests</span></div>
+    <div id="c-term-scene" class="clip" data-start="4.2" data-duration="12.4">
+      <div id="c-title"><span>A second run, straight from the chain</span></div>
+      <div id="c-term">
+        <div class="term-bar"><i></i><i></i><i></i></div>
+        <div class="term-body"><div id="c-cmd"><span class="ok">$ </span><span>python3 tool/suiteseal.py check --pkgpath gno.land/r/nym-headcount001/headcount</span></div><div id="c-head" class="clip head" data-start="6.1" data-duration="10.5">SuiteSeal · check gno.land/r/nym-headcount001/headcount</div><div id="c-src" class="clip" data-start="6.3" data-duration="10.3"><span class="muted">  source         </span>10 files from the chain · 4 test files · 37,856 bytes</div><div id="c-hash" class="clip" data-start="6.5" data-duration="10.1"><span class="muted">  source hash    </span>23c89fb7b9179c1012b8f8b571c6247c5e9e28e1b9c06cf7674e0618f5fe7b3a</div><div class="slot"><div id="c-run" class="clip" data-start="6.6" data-duration="2.2"><span class="muted">  tests          </span><span class="run"><i id="c-spin" class="spin"></i> running gno test on the chain's copy…</span></div><div id="c-tests" class="clip" data-start="8.8" data-duration="7.8"><span class="muted">  tests          </span><span class="ok">✔ 24 passed</span>  in 29.7s</div></div><div id="c-reg" class="clip" data-start="9.1" data-duration="7.5"><span class="muted">  registry       </span>sealed · seal #3 · 0 confirmations · 0 disputes</div><div id="c-next" class="clip" data-start="9.5" data-duration="7.1"><span class="muted">  next step      </span><span class="bad">⚠ DISPUTE seal #3</span>  test count differs: 24 passed here, seal #3 claims 82</div></div>
+      </div>
+      <div id="c-nums" class="clip" data-start="13.5" data-duration="3.1">
+        <div id="c-claimed" class="c-num"><b>82<i id="c-strike"></i></b><em>claimed by the seal</em></div>
+        <div id="c-real" class="c-num"><b>24</b><em>pass on the chain's copy</em></div>
+      </div>
+    </div>
+    <div id="c-adena-scene" class="clip" data-start="16.6" data-duration="3.2">
+      <img id="c-adena" src="assets/stills/adena-submitted.png" alt="Adena: Transaction Submitted" />
+      <div id="c-adena-text"><span>The sealer withdrew it, signed in Adena</span></div>
+    </div>
+    <div id="c-l2" class="clip c-band" data-start="20.1" data-duration="3.8"><span>Caught on a second run. Withdrawn.</span></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const wipe = (selector, at, duration = 0.47) => tl.fromTo(selector, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration, ease: "power3.out" }, at);
+      tl.fromTo("#c-cam-a", { scale: 2.4, x: -240, y: -1180 }, { scale: 2.5, x: -290, y: -1250, duration: 4.2, ease: "none" }, 0);
+      wipe("#c-l1 span", 0.3);
+      wipe("#c-title span", 4.4);
+      tl.fromTo("#c-cmd span:last-child", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.2, ease: "steps(80)" }, 4.7);
+      tl.fromTo("#c-spin", { rotation: 0 }, { rotation: 1100, duration: 2.2, ease: "none" }, 6.6);
+      tl.fromTo("#c-next", { scale: 1.06, transformOrigin: "0% 50%" }, { scale: 1, duration: 0.3, ease: "power3.out" }, 9.5);
+      tl.fromTo("#c-next .bad", { backgroundColor: "rgba(255,123,114,0)" }, { backgroundColor: "rgba(255,123,114,0.18)", duration: 0.5, ease: "power2.out" }, 11.2);
+      tl.to("#c-term", { opacity: 0.06, scale: 0.9, duration: 0.6, ease: "power2.inOut" }, 13.3);
+      tl.to("#c-title span", { opacity: 0, duration: 0.3, ease: "power2.in" }, 13.3);
+      tl.fromTo("#c-claimed", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 13.5);
+      tl.fromTo("#c-strike", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power3.out" }, 14.1);
+      tl.fromTo("#c-real", { opacity: 0, scale: 0.7, transformOrigin: "0% 100%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, 14.4);
+      tl.fromTo("#c-adena", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 16.7);
+      wipe("#c-adena-text span", 17.0, 0.6);
+      tl.fromTo("#c-cam-c", { scale: 1.5, x: 0, y: -450 }, { scale: 1.56, x: -30, y: -500, duration: 4.2, ease: "none" }, 19.8);
+      wipe("#c-l2 span", 20.1);
+      window.__timelines["caught"] = tl;
+    })();
+  </script>
+</template>

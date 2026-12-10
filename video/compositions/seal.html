@@ -1,0 +1,61 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f6f5f1; }
+    .seal-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    .seal-cam video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: contain; }
+    #seal-term-scene { position: absolute; inset: 0; background: #0d1117; }
+    #seal-title { position: absolute; left: 96px; top: 72px; font: 700 72px/1.1 Inter, sans-serif; letter-spacing: -0.02em; color: #f2f1ec; }
+    #seal-title span { display: inline-block; clip-path: inset(0 100% 0 0); }
+    #seal-term { position: absolute; left: 96px; top: 210px; width: 1728px; height: 560px; border-radius: 18px; border: 1px solid #30363d; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
+    .term-bar { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 22px; background: #161b22; border-bottom: 1px solid #30363d; }
+    .term-bar i { width: 13px; height: 13px; border-radius: 50%; background: #ff5f57; }
+    .term-bar i:nth-child(2) { background: #febc2e; }
+    .term-bar i:nth-child(3) { background: #28c840; }
+    .term-body { padding: 34px 44px; font: 400 30px/48px "JetBrains Mono", monospace; color: #e6edf3; white-space: pre; overflow: hidden; }
+    .term-body .muted { color: #8b949e; }
+    .term-body .ok { color: #3fb950; font-weight: 700; }
+    .seal-band { position: absolute; left: 96px; bottom: 72px; padding: 24px 38px; background: #17171b; color: #f6f5f1; font: 700 48px/1.15 Inter, sans-serif; letter-spacing: -0.01em; border-radius: 14px; }
+    .seal-band span { display: inline-block; clip-path: inset(0 100% 0 0); }
+  </style>
+  <div id="root" data-composition-id="seal" data-width="1920" data-height="1080">
+    <div id="seal-cam-c2" class="seal-cam">
+      <video id="seal-v-c2" class="clip" src="assets/footage/seal2.mp4" data-start="17" data-duration="9" data-media-start="15.5" muted playsinline></video>
+    </div>
+    <div id="seal-cam-c1" class="seal-cam">
+      <video id="seal-v-c1" class="clip" src="assets/footage/seal2.mp4" data-start="11" data-duration="6" data-media-start="2.5" muted playsinline></video>
+    </div>
+    <div id="seal-cam-b" class="seal-cam">
+      <video id="seal-v-b" class="clip" src="assets/footage/gnoweb-seal2.mp4" data-start="4.5" data-duration="6.5" data-media-start="4" muted playsinline></video>
+    </div>
+    <div id="seal-term-scene" class="clip" data-start="0" data-duration="4.6">
+      <div id="seal-title"><span>Then seal the result on Gno.land</span></div>
+      <div id="seal-term">
+        <div class="term-bar"><i></i><i></i><i></i></div>
+        <div class="term-body"><div><span class="muted">  tests          </span><span class="ok">✔ 82 passed</span>  in 10.1s</div><div><span class="muted">  registry       </span>unsealed</div><div> </div><div id="seal-next"><span class="muted">  next step      </span><span class="ok">✔ SEAL</span>  nobody has sealed this source yet</div><div id="seal-link"><span class="muted">  in a browser   </span>https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0$help&amp;func=Seal…</div><div id="seal-key"><span class="muted">  with gnokey    </span>gnokey maketx call -pkgpath gno.land/r/nym-suiteseal001/suiteseal/v0 -func Seal …</div></div>
+      </div>
+    </div>
+    <div id="seal-l1" class="clip seal-band" data-start="4.8" data-duration="6"><span>Sealed on Gno.land, for anyone to check</span></div>
+    <div id="seal-l2" class="clip seal-band" data-start="11.3" data-duration="5.5"><span>Others re-run it, then confirm or dispute</span></div>
+    <div id="seal-l3" class="clip seal-band" data-start="17.3" data-duration="8.5"><span>A confirmation must match the hash and the count</span></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const wipe = (selector, at, duration = 0.47) => tl.fromTo(selector, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration, ease: "power3.out" }, at);
+      wipe("#seal-title span", 0.2);
+      ["#seal-next", "#seal-link", "#seal-key"].forEach((line, index) => {
+        tl.fromTo(line, { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.45 + index * 0.15);
+      });
+      tl.fromTo("#seal-next", { scale: 1.05, transformOrigin: "0% 50%" }, { scale: 1, duration: 0.35, ease: "power3.out" }, 0.45);
+      tl.fromTo("#seal-term", { scale: 1 }, { scale: 1.04, transformOrigin: "30% 50%", duration: 3.2, ease: "none", immediateRender: false }, 1.4);
+      tl.fromTo("#seal-cam-b", { scale: 1, x: 0, y: 0 }, { scale: 1.2, x: 0, y: -132, duration: 6.5, ease: "power1.inOut" }, 4.5);
+      tl.fromTo("#seal-cam-c1", { scale: 1, x: 0, y: 0 }, { scale: 1.06, x: -58, y: -32, duration: 6, ease: "none" }, 11);
+      tl.set("#seal-cam-c2", { scale: 1, x: 0, y: 0 }, 0);
+      tl.to("#seal-cam-c2", { scale: 1.35, x: -336, y: -250, duration: 1, ease: "power2.inOut" }, 18.6);
+      wipe("#seal-l1 span", 4.8);
+      wipe("#seal-l2 span", 11.3);
+      wipe("#seal-l3 span", 17.3);
+      window.__timelines["seal"] = tl;
+    })();
+  </script>
+</template>

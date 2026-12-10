@@ -1,0 +1,45 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #0d1117; }
+    #test-title { position: absolute; left: 96px; top: 72px; font: 700 72px/1.1 Inter, sans-serif; letter-spacing: -0.02em; color: #f2f1ec; }
+    #test-title span { display: inline-block; clip-path: inset(0 100% 0 0); }
+    #test-cam { position: absolute; inset: 0; transform-origin: 0 0; }
+    #test-term { position: absolute; left: 96px; top: 210px; width: 1728px; height: 800px; border-radius: 18px; background: #0d1117; border: 1px solid #30363d; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); overflow: hidden; }
+    .term-bar { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 22px; background: #161b22; border-bottom: 1px solid #30363d; }
+    .term-bar i { width: 13px; height: 13px; border-radius: 50%; background: #ff5f57; }
+    .term-bar i:nth-child(2) { background: #febc2e; }
+    .term-bar i:nth-child(3) { background: #28c840; }
+    .term-body { padding: 34px 44px; font: 400 30px/48px "JetBrains Mono", monospace; color: #e6edf3; white-space: pre; }
+    .term-body .muted { color: #8b949e; }
+    .term-body .ok { color: #3fb950; }
+    .term-body .head { color: #ffffff; font-weight: 700; }
+    .term-body .run { color: #d2a8ff; }
+    #test-cmd span:last-child { display: inline-block; clip-path: inset(0 100% 0 0); }
+    .slot { position: relative; height: 48px; }
+    .slot > div { position: absolute; left: 0; top: 0; }
+    .spin { display: inline-block; width: 22px; height: 22px; border: 3px solid #30363d; border-top-color: #d2a8ff; border-radius: 50%; vertical-align: -3px; }
+  </style>
+  <div id="root" data-composition-id="test" data-width="1920" data-height="1080">
+    <div id="test-title" class="clip" data-start="0.3" data-duration="13.7"><span>Then run its tests on that exact copy</span></div>
+    <div id="test-cam">
+      <div id="test-term">
+        <div class="term-bar"><i></i><i></i><i></i></div>
+        <div class="term-body"><div id="test-cmd"><span class="ok">$ </span><span>python3 tool/suiteseal.py check --pkgpath gno.land/p/nt/avl/v0</span></div><div id="test-l1" class="clip head" data-start="2.9" data-duration="11.1">SuiteSeal · check gno.land/p/nt/avl/v0</div><div id="test-l2" class="clip" data-start="3.1" data-duration="10.9"><span class="muted">  network        </span>onyx-1 · rpc.onyx.testnets.gno.land</div><div id="test-l3" class="clip" data-start="3.3" data-duration="10.7"><span class="muted">  source         </span>10 files from the chain · 5 test files · 44,720 bytes</div><div id="test-l4" class="clip" data-start="3.5" data-duration="10.5"><span class="muted">  source hash    </span>919bd77079e779002564bf62c524f86683994602c1f711c8ff01df4e897a7473</div><div id="test-l5" class="clip" data-start="3.7" data-duration="10.3"><span class="muted">  toolchain      </span>gno v1.8.0</div><div class="slot"><div id="test-run" class="clip" data-start="3.9" data-duration="2.2"><span class="muted">  tests          </span><span class="run"><i id="test-spin" class="spin"></i> running gno test on the chain's copy…</span></div><div id="test-l6" class="clip" data-start="6.1" data-duration="7.9"><span class="muted">  tests          </span><span class="ok">✔ 82 passed</span>  in 10.1s</div></div></div></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#test-title span", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power3.out" }, 0.3);
+      tl.fromTo("#test-cmd span:last-child", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.6, ease: "steps(62)" }, 0.9);
+      tl.fromTo("#test-spin", { rotation: 0 }, { rotation: 1100, duration: 2.2, ease: "none" }, 3.9);
+      tl.fromTo("#test-l6", { scale: 1.04, transformOrigin: "0% 50%" }, { scale: 1, duration: 0.35, ease: "power3.out" }, 6.1);
+      tl.to("#test-title span", { opacity: 0, duration: 0.4, ease: "power2.in" }, 6.6);
+      tl.fromTo("#test-cam", { scale: 1, x: 0, y: 0 }, { scale: 1.18, x: 0, y: -177, duration: 1.4, ease: "power2.inOut" }, 6.8);
+      tl.to("#test-cam", { scale: 1.24, x: -40, y: -214, duration: 5.8, ease: "none" }, 8.2);
+      tl.fromTo("#test-l6 .ok", { backgroundColor: "rgba(63,185,80,0)" }, { backgroundColor: "rgba(63,185,80,0.22)", duration: 0.5, ease: "power2.out" }, 9.4);
+      window.__timelines["test"] = tl;
+    })();
+  </script>
+</template>

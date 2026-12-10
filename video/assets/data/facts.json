@@ -1,0 +1,26 @@
+{
+  "scan": {
+    "total": 3958,
+    "pass": 1940,
+    "fail": 95,
+    "no_tests": 1892,
+    "error": 31,
+    "timeout": 0,
+    "tests_passed": 23731,
+    "chain_id": "onyx-1",
+    "toolchain": "gno v1.8.0",
+    "finished_at": "2026-12-09T16:52:36+00:00"
+  },
+  "avl": {
+    "bytes": 44720,
+    "files": 10,
+    "passed": 82,
+    "pkg_path": "gno.land/p/nt/avl/v0",
+    "result": "pass",
+    "scanned_at": "2026-12-07T07:57:51+00:00",
+    "seconds": 2.3,
+    "source_hash": "919bd77079e779002564bf62c524f86683994602c1f711c8ff01df4e897a7473",
+    "stage": "test",
+    "test_files": 5
+  }
+}

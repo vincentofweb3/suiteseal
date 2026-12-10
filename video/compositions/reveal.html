@@ -1,0 +1,38 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #f6f5f1; }
+    #rev-cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1500px; transform-origin: 0 0; }
+    #rev-hero { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #rev-crop { position: absolute; left: 0; top: 940px; width: 1920px; height: 560px; background: #f6f5f1; }
+    #rev-chip { position: absolute; left: 0; top: -24px; font: 400 48px/48px "JetBrains Mono", monospace; color: #17171b; white-space: pre; transform-origin: 0 50%; }
+    #rev-press { position: absolute; left: 856px; top: 768px; width: 142px; height: 55px; border-radius: 10px; background: #000; opacity: 0; }
+    #rev-cursor { position: absolute; left: 0; top: 0; width: 64px; height: 64px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); transform-origin: 8px 4px; }
+  </style>
+  <div id="root" data-composition-id="reveal" data-width="1920" data-height="1080">
+    <div id="rev-cam">
+      <img id="rev-hero" class="clip" src="assets/stills/hero.png" data-start="0" data-duration="8" alt="SuiteSeal home page" />
+      <div id="rev-crop"></div>
+      <div id="rev-press"></div>
+      <div id="rev-chip" data-layout-ignore>gno.land/p/nt/avl/v0</div>
+    </div>
+    <svg id="rev-cursor" class="clip" data-start="3.7" data-duration="1.6" viewBox="0 0 24 24"><path d="M4 2l15 9-7 1.5L9 20z" fill="#17171b" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" /></svg>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const near = { s: 1.35, x: 0, y: 0 };
+      const wide = { s: 1.12, x: 0, y: 0 };
+      const s3 = 1140 / 852;
+      const push = { s: s3, x: 156 - 156 * s3, y: 140 - 758 * s3 };
+      tl.fromTo("#rev-cam", { scale: near.s, x: near.x, y: near.y }, { scale: wide.s, x: wide.x, y: wide.y, duration: 2.3, ease: "power2.inOut" }, 0.3);
+      tl.fromTo("#rev-chip", { x: 672 / 1.35, y: 540 / 1.35, scale: 1 / 1.35, color: "#17171b" }, { x: 184, y: 796, scale: 22.6 / 48, duration: 1.7, ease: "power2.inOut" }, 0.15);
+      tl.fromTo("#rev-cursor", { x: 1520, y: 980 }, { x: 927 * 1.12, y: 796 * 1.12, duration: 0.8, ease: "power2.out" }, 3.7);
+      tl.to("#rev-cursor", { scale: 0.82, duration: 0.08, ease: "power2.in" }, 4.6);
+      tl.to("#rev-cursor", { scale: 1, duration: 0.12, ease: "power2.out" }, 4.68);
+      tl.fromTo("#rev-press", { opacity: 0 }, { opacity: 0.2, duration: 0.08, ease: "none" }, 4.6);
+      tl.to("#rev-press", { opacity: 0, duration: 0.2, ease: "power2.out" }, 4.7);
+      tl.to("#rev-cam", { scale: push.s, x: push.x, y: push.y, duration: 2.4, ease: "power2.inOut" }, 5.4);
+      window.__timelines["reveal"] = tl;
+    })();
+  </script>
+</template>
