@@ -57,3 +57,53 @@ music drops to about 15% under your voice, and the film is re-rendered and measu
 
 `voiceover.srt` holds the same lines as captions with these timings. Upload it with the video
 (YouTube and most players accept SRT) so viewers with the sound off can follow.
+
+## As recorded and placed (2026-12-11)
+
+The author recorded all 24 lines. They run 139 s of speech in a 148 s film, at a slower pace than
+the windows above assumed, so the voice now sets the timing, with these sync points kept:
+- "Ninety-five fail" lands during the 95.
+- "Eighty-two tests pass" lands with the ✔.
+- "Twenty-four pass… dispute" lands on the bass hit at 1:37.5.
+- The last line falls on the end card.
+
+Each line was processed in this order:
+1. trimmed to its speech plus 60 ms before and 150 ms after;
+2. mixed to mono;
+3. high-passed at 80 Hz;
+4. given gentle FFT noise reduction and 3:1 compression;
+5. levelled to −16 LUFS with a limiter at −1.5 dBFS.
+
+Lines 18–21 run 8% faster to fit the caught-to-gate stretch. Every line is separated from the next
+by at least 0.25 s. The music dips to 18% under the voice and returns to 60% in pauses longer than
+1.2 s, with 0.25 s ramps.
+
+| # | Starts | Ends | Length | Tempo |
+|---|---|---|---|---|
+| 01 | 0:00.4 | 0:04.7 | 4.34 s |  |
+| 02 | 0:05.2 | 0:10.2 | 4.97 s |  |
+| 03 | 0:10.4 | 0:13.3 | 2.82 s |  |
+| 04 | 0:14.5 | 0:21.9 | 7.45 s |  |
+| 05 | 0:22.4 | 0:28.6 | 6.28 s |  |
+| 06 | 0:30.5 | 0:36.8 | 6.33 s |  |
+| 07 | 0:37.1 | 0:40.4 | 3.28 s |  |
+| 08 | 0:40.6 | 0:46.0 | 5.39 s |  |
+| 09 | 0:48.5 | 0:53.6 | 5.10 s |  |
+| 10 | 0:54.2 | 0:58.9 | 4.65 s |  |
+| 11 | 1:02.4 | 1:06.3 | 3.97 s |  |
+| 12 | 1:06.6 | 1:14.3 | 7.74 s |  |
+| 13 | 1:14.6 | 1:20.5 | 5.97 s |  |
+| 14 | 1:20.8 | 1:27.4 | 6.61 s |  |
+| 15 | 1:28.3 | 1:32.9 | 4.57 s |  |
+| 16 | 1:33.1 | 1:36.7 | 3.61 s |  |
+| 17 | 1:37.4 | 1:41.8 | 4.35 s |  |
+| 18 | 1:42.0 | 1:45.4 | 3.36 s | ×1.08 |
+| 19 | 1:45.6 | 1:52.6 | 7.02 s | ×1.08 |
+| 20 | 1:52.9 | 1:59.2 | 6.36 s | ×1.08 |
+| 21 | 1:59.5 | 2:06.3 | 6.78 s | ×1.08 |
+| 22 | 2:06.5 | 2:13.1 | 6.55 s |  |
+| 23 | 2:13.3 | 2:19.7 | 6.39 s |  |
+| 24 | 2:20.3 | 2:26.6 | 6.26 s |  |
+
+The recordings stay out of the repository (`VO1-24/` and `assets/voice/` are ignored).
+`voiceover.srt` carries these final timings.

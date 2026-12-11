@@ -1,95 +1,95 @@
 1
-00:00:00,500 --> 00:00:05,000
+00:00:00,460 --> 00:00:04,640
 Every package on Gno.land's testnet. Almost four thousand.
 
 2
-00:00:06,000 --> 00:00:10,200
+00:00:05,260 --> 00:00:10,070
 We re-ran their tests from the chain. Ninety-five fail.
 
 3
-00:00:10,500 --> 00:00:13,800
+00:00:10,510 --> 00:00:13,170
 So, before you import one… would you know?
 
 4
-00:00:14,600 --> 00:00:21,600
+00:00:14,560 --> 00:00:21,850
 Say your realm imports the AVL tree. Its tests are on chain. Has anyone run them?
 
 5
-00:00:22,400 --> 00:00:29,600
+00:00:22,410 --> 00:00:28,530
 That's what SuiteSeal answers. Paste the package path and press Inspect.
 
 6
-00:00:30,600 --> 00:00:36,800
+00:00:30,560 --> 00:00:36,730
 It downloads the exact files the chain runs, tests included, never the author's repo.
 
 7
-00:00:37,000 --> 00:00:39,600
+00:00:37,140 --> 00:00:40,260
 And hashes them into one fingerprint.
 
 8
-00:00:40,000 --> 00:00:47,500
+00:00:40,670 --> 00:00:45,900
 Your own browser can recompute that hash, so you never have to trust our server.
 
 9
-00:00:48,600 --> 00:00:54,000
+00:00:48,560 --> 00:00:53,500
 Then the checker runs gno test against those same bytes.
 
 10
-00:00:54,400 --> 00:01:01,500
+00:00:54,260 --> 00:00:58,750
 Eighty-two tests pass. That's a result you can stand behind.
 
 11
-00:01:02,400 --> 00:01:06,200
+00:01:02,410 --> 00:01:06,220
 So you seal it, on Gno.land.
 
 12
-00:01:06,600 --> 00:01:12,600
+00:01:06,630 --> 00:01:14,210
 The seal lives in our registry realm on the Onyx testnet, readable by anyone.
 
 13
-00:01:13,000 --> 00:01:18,600
+00:01:14,620 --> 00:01:20,430
 Other builders run the same check, then confirm the seal or dispute it.
 
 14
-00:01:19,000 --> 00:01:27,600
+00:01:20,840 --> 00:01:27,290
 And the realm rejects any confirmation whose hash or test count doesn't match exactly.
 
 15
-00:01:28,400 --> 00:01:32,000
+00:01:28,360 --> 00:01:32,770
 Does it work? Our own seal three claimed eighty-two.
 
 16
-00:01:32,400 --> 00:01:37,400
+00:01:33,180 --> 00:01:36,630
 So we ran the checker again, from the chain.
 
 17
-00:01:37,600 --> 00:01:41,200
+00:01:37,460 --> 00:01:41,650
 Twenty-four pass. The checker says: dispute.
 
 18
-00:01:41,400 --> 00:01:44,400
+00:01:42,060 --> 00:01:45,260
 Eighty-two claimed. Twenty-four real.
 
 19
-00:01:44,700 --> 00:01:51,600
+00:01:45,670 --> 00:01:52,530
 So I withdrew it, signed with Adena. A wrong seal doesn't survive a second run.
 
 20
-00:01:52,500 --> 00:01:58,400
+00:01:52,940 --> 00:01:59,140
 Inside your own realm, one call to IsConfirmed blocks code nobody has verified.
 
 21
-00:01:59,400 --> 00:02:05,600
+00:01:59,550 --> 00:02:06,170
 Everyone else gets a README badge, a JSON API and the open-source checker.
 
 22
-00:02:06,500 --> 00:02:12,800
+00:02:06,580 --> 00:02:12,970
 And every day, SuiteSeal re-tests the entire testnet, straight from the chain.
 
 23
-00:02:13,400 --> 00:02:19,600
+00:02:13,380 --> 00:02:19,610
 Test results you can check, not just trust. That's SuiteSeal.
 
 24
-00:02:20,400 --> 00:02:27,600
+00:02:20,410 --> 00:02:26,510
 Try it at suiteseal dot vercel dot app. Everything is open on GitHub.

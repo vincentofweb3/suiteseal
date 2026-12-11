@@ -60,3 +60,19 @@ action. The levels were measured, not heard. Listen in the preview before render
 - the pops and clicks peak between −6 and −3 dB.
 
 Frames sampled from the file at 14, 46, 97.8, 103, 131 and 146 s match the reviewed preview.
+
+## Version 2: the author's voiceover (2026-12-11)
+
+`renders/suiteseal-demo-v2-voice.mp4`, kept out of git: 148.0 s, 1080p30, 162.4 MB. The 24
+recorded lines are placed as listed in `VOICEOVER.md`. Measured on the file `[VERIFIED: ffmpeg
+ebur128 and volumedetect on the render, 2026-12-11]`:
+
+- integrated loudness −13.3 LUFS, loudness range 3.1 LU, true peak −1.0 dBFS;
+- voice passages average −15.7 to −17.1 dB;
+- pauses where only the music plays average −22 to −29.5 dB, so the music sits about 16 dB under
+  the voice while it speaks;
+- every line was levelled to −16.0 LUFS before mixing, so no line is noticeably quieter than
+  another.
+
+The words were not machine-transcribed, because no speech model is installed. The captions use the
+script's wording with the measured timings.

@@ -25,6 +25,10 @@ as files, so they are ignored by git:
   They are Pixabay sounds under the Pixabay Content License `[VERIFIED: local file
   media-use/audio/assets/sfx/CREDITS.md]`.
 
+- **Voice:** the author's 24 recorded lines, processed and placed as described in
+  [`VOICEOVER.md`](VOICEOVER.md), into `assets/voice/voice.wav`. The music under them is
+  `assets/bgm/bed-ducked.mp3`. Neither is committed.
+
 ## Rebuild and render
 
 ```bash
