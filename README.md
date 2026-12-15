@@ -2,6 +2,11 @@
 
 **Verified test seals for packages deployed on Gno.land.**
 
+[![Watch the SuiteSeal demo on YouTube (2:28)](https://img.youtube.com/vi/rl5S1zAQs90/maxresdefault.jpg)](https://youtu.be/rl5S1zAQs90)
+
+▶ **Demo video (2:28):** https://youtu.be/rl5S1zAQs90 · **Live app:** https://suiteseal.vercel.app ·
+**Registry on Onyx:** https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0
+
 Every package on Gno.land is published with its test files, and the chain keeps them. Nobody checks
 that the deployed code still passes those tests. SuiteSeal does: it downloads a package straight
 from the chain, re-runs its tests against those exact bytes, and records the result on Gno.land as
