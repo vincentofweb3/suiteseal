@@ -1,5 +1,9 @@
 # SuiteSeal demo: shot list
 
+**The finished film is public at https://youtu.be/rl5S1zAQs90** (2:28, narrated by the author). It was built with
+HyperFrames from the project in [`video/`](../video/), whose `SPEC.md` lists every number on screen.
+The shot list below was the original plan for a screen recording.
+
 Target length: about three and a half minutes. Use a terminal at 100 columns with a large font, and a browser
 at 1280 px wide. Record from the repository root.
 

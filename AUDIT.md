@@ -125,6 +125,13 @@ addresses confirm or dispute it.
     lists only the author's two addresses as verifiers `[VERIFIED: vm/qrender json and
     json/seal/1, json/seal/2 on 2026-12-09]`. Confirming needs the checker, which runs on a
     computer, not a phone.
+- **First independent confirmation, 2026-12-15.** An outside tester followed Part 6 of
+  `docs/TESTER-GUIDE.md`. Their checker printed `CONFIRM seal #2` (82 passed, hash `919bd770…7473`,
+  gno v1.8.0), and they signed `Confirm` from `g1nfv4g7p4lg0ytrunx6j9cx3nx0d4vyqhzrztp9` at block 1,875,119 with the note
+  "reproduced on Linux". On chain, seal #2 is `confirmed` with that one vote, the package
+  `gno.land/p/nt/avl/v0` is `confirmed`, and `IsConfirmed("gno.land/p/nt/avl/v0", 1)` returns
+  `true`. The registry holds 3 seals, 1 confirmation, 0 disputes and 3 verifiers `[VERIFIED: vm/qrender json/seal/2 and vm/qeval IsConfirmed on 2026-12-15]`. The
+  tester agreed to be listed here by address only.
 - **Theme toggle, 2026-12-08.** A header button switches between light and dark, and a footer
   selector offers System, Light and Dark. In headless Chromium, with the OS in light and in dark
   mode, each switch changed the body background between `rgb(246, 245, 241)` and
@@ -244,8 +251,9 @@ The fixture timestamps are from 2009. Those screenshots are QA only and show no 
 
 ## What is NOT verified
 
-- **No independent confirmation yet.** Seal #1 is the deployer's own claim. It becomes evidence
-  only when another person's address confirms it `[UNKNOWN]`.
+- **One independent confirmation so far.** Seal #2 is confirmed by `g1nfv4g7p4lg0ytrunx6j9cx3nx0d4vyqhzrztp9`. The realm only knows
+  addresses; that this one belongs to a different person is the author's report
+  `[ASSUMPTION: reported by the author]`. Seal #1, the self-seal, still has no confirmation.
 - **Gas and deposit.** The first measurement came from registering the namespace: gnokey's
   simulation used 37,286,945 gas, far above the 5,000,000 the runbook suggested, and stopped
   before broadcasting; the account kept its 100 GNOT. Defaults were raised to 500,000,000 gas

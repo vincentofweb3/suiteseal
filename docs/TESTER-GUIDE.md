@@ -167,6 +167,8 @@ compares everything with seal #2. You should see something like this, from a run
   next step      ✔ CONFIRM seal #2  your source hash and test count match seal #2
 ```
 
+Since 2026-12-15 seal #2 has one confirmation from an outside tester, so your `registry` line will
+read `✅ confirmed · seal #2 · 1 confirmation · 0 disputes`. You can still add yours: each address gets one vote.
 The time will differ on your machine; that's normal. The **test count**, the **source hash** and
 the **next step** are what matter.
 

@@ -176,6 +176,11 @@ the date given, and their results can change.
 - `auth/accounts/<address>` over ABCI returns the account's `coins` and `sequence` on Onyx
   `[VERIFIED: live query on 2026-12-07]`.
 
+- Seal #2 (`gno.land/p/nt/avl/v0`, 82 tests) was confirmed by `g1nfv4g7p4lg0ytrunx6j9cx3nx0d4vyqhzrztp9` at block 1,875,119 with
+  gno v1.8.0; `IsConfirmed("gno.land/p/nt/avl/v0", 1)` returns `true` `[VERIFIED: vm/qrender json/seal/2 and vm/qeval IsConfirmed on 2026-12-15]`.
+- The demo video is public at https://youtu.be/rl5S1zAQs90 `[VERIFIED: YouTube oEmbed returned the video's title on
+  2026-12-15]`.
+
 ## Assumptions
 
 - `https://faucet.gno.land` funds `onyx-1` addresses. It answered HTTP 200, but nothing here

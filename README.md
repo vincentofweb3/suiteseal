@@ -18,6 +18,8 @@ workflow run 47775994818]`.
 |---|---|
 | Registry realm | `gno.land/r/nym-suiteseal001/suiteseal/v0`: **live on Onyx**, published at block 1,695,002 (`BsAmU3yqLhRRlv5afig/AK9tr9W8MNhOLUrlUSCwNEk=`) and **sealing itself as seal #1** at block 1,695,224 (`4n6qCvbsqo0IfqhvN0uhOxC1TDG/DaBplDZce8DRViw=`) `[VERIFIED: local file attestations/deployment.json; transactions looked up by hash on 2026-12-07]` |
 | Seal #1 | the realm's own 25 tests re-run from the chain's copy, source hash `2c4f5ae4d17472f132035745e0767152e8e548461ad272cef6863ca80dfe93ee`: https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0:seal/1 |
+| Independent confirmation | Seal #2, `gno.land/p/nt/avl/v0` with 82 tests, was **confirmed by an outside tester** (`g1nfv4g7p4lg0ytrunx6j9cx3nx0d4vyqhzrztp9`) at block 1,875,119. They re-ran the checker on their own machine. `IsConfirmed("gno.land/p/nt/avl/v0", 1)` now returns `true` `[VERIFIED: vm/qrender json/seal/2 and vm/qeval IsConfirmed on 2026-12-15]`: https://suiteseal.vercel.app/seal/2 |
+| Demo video | https://youtu.be/rl5S1zAQs90 (2:28, narrated, built from [`video/`](video/)) |
 | Live pages | https://onyx.testnets.gno.land/r/nym-suiteseal001/suiteseal/v0 `[VERIFIED: HTTP 200 and the rendered home page on 2026-12-07]` |
 | Web app | **https://suiteseal.vercel.app**, from [`web/`](web/): Next.js 16 on Vercel, every page rendered on request from the chain and the latest scan `[VERIFIED: https://suiteseal.vercel.app on 2026-12-07]` |
 | Testnet health | [`tool/scan.py`](tool/scan.py) run daily by [`scan.yml`](.github/workflows/scan.yml); results in the [`scan-latest`](https://github.com/vincentofweb3/suiteseal/releases/tag/scan-latest) release |
@@ -258,6 +260,7 @@ docs/DEPLOY.md             the deployment runbook
 docs/ARCHITECTURE.md       components, trust model, flows, state, caching, security
 docs/IMPLEMENTATION.md     the code module by module, decisions, lessons from the testnet
 docs/TESTER-GUIDE.md       step-by-step guide for builders who help test SuiteSeal
+docs/SUBMISSION.md         the DoraHacks requirements checklist and form text
 docs/DEMO.md               the video shot list
 docs/FACTS.md              every external claim with its source
 AUDIT.md                   what ran, what did not, and the risks
