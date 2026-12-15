@@ -121,10 +121,18 @@ addresses confirm or dispute it.
     `919bd77079e779002564bf62c524f86683994602c1f711c8ff01df4e897a7473`, from 10 files. That is
     an independent recomputation of the source hash, on his device.
   - The API playground returned `200` for `/api/pkg/gno.land/p/nt/avl/v0`.
-  - Nothing was written on chain: seals #1 and #2 still have 0 confirmations, and the registry
+  - Nothing was written on chain by this tester: at that point seals #1 and #2 had 0 confirmations, and the registry
     lists only the author's two addresses as verifiers `[VERIFIED: vm/qrender json and
     json/seal/1, json/seal/2 on 2026-12-09]`. Confirming needs the checker, which runs on a
     computer, not a phone.
+- **Installer retries, 2026-12-15.** An outside review found that `scripts/install-gno.sh` died
+  on a slow GitHub download, because it ran a plain `curl -fsSL` with no retry. Downloads now retry
+  5 times. They abort a stalled transfer (under 2 KB/s for 30 s) and retry it. Release binaries
+  resume where they stopped. The source tarball, generated on the fly by codeload, restarts whole
+  instead, because resuming it may not be supported. A failure ends with a message saying what to
+  do. A fresh install into an empty folder completed with every checksum verified, in 3 min 49 s on
+  a slow connection. A missing file ends with exit 1 and the message `[VERIFIED: local runs on
+  2026-12-15]`.
 - **First independent confirmation, 2026-12-15.** An outside tester followed Part 6 of
   `docs/TESTER-GUIDE.md`. Their checker printed `CONFIRM seal #2` (82 passed, hash `919bd770…7473`,
   gno v1.8.0), and they signed `Confirm` from `g1nfv4g7p4lg0ytrunx6j9cx3nx0d4vyqhzrztp9` at block 1,875,119 with the note
@@ -324,14 +332,18 @@ The fixture timestamps are from 2009. Those screenshots are QA only and show no 
 
 ## Next steps for a human
 
-1. `./scripts/install-gno.sh` and `./scripts/check.sh`.
-2. `tools/bin/gnokey add <name>` in your own terminal. Never paste the mnemonic anywhere. Fund
-   the address from the faucet.
-3. Register `nym-suiteseal001` (`docs/DEPLOY.md`, step 4).
-4. `scripts/deploy.sh --dry-run`, then `--estimate`, then `scripts/deploy.sh`.
-5. `scripts/verify-onchain.sh`, then copy the link and the hashes from
-   `attestations/deployment.json` into the README and the submission.
-6. Point the realm's homepage at https://suiteseal.vercel.app (`docs/DEPLOY.md`, step 8). The Vercel
-   project and the first scan are done.
-7. Seal a few real packages, ask other builders to confirm them, and record the video from
-   `docs/DEMO.md`.
+Done:
+- deploy and self-seal;
+- point the realm's homepage at the site;
+- run the scan;
+- record the narrated video (https://youtu.be/rl5S1zAQs90);
+- get the first independent confirmation, of seal #2.
+
+What remains, before the deadline of 2026-12-18 01:00 UTC:
+
+1. **More real confirmations.** Seal #1, the registry's self-seal, has none. Any outside tester
+   can follow Part 6e of `docs/TESTER-GUIDE.md`. Each person confirms from **one** address: votes
+   from extra addresses of the same person are inflated usage, which the event rules treat as
+   grounds for disqualification (`docs/FACTS.md`).
+2. **Submit on DoraHacks** with the text and links in `docs/SUBMISSION.md`, after opening each link
+   in a private window.

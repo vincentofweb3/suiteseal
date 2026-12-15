@@ -9,9 +9,8 @@ at 1280 px wide. Record from the repository root.
 
 Shots marked **local** were run in this repository on 2026-12-06 against the live Onyx RPC, and the
 output quoted here is what they printed. The registry is deployed and self-sealed since
-2026-12-07, so the on-chain shots can be recorded now. Shots still marked `[UNKNOWN]` need another
-person's confirmation. Never show a hash or a transaction that `attestations/deployment.json` or
-the chain does not contain.
+2026-12-07, and every on-chain shot below has since happened on chain. Never show a hash or a
+transaction that `attestations/deployment.json` or the chain does not contain.
 
 Before recording:
 
@@ -88,14 +87,19 @@ Browser: the registry home on gnoweb, https://onyx.testnets.gno.land/r/nym-suite
 then click through to the seal page: source hash, tests passed, sealer, the **Confirm** and
 **Dispute** buttons.
 
-## Shot 7: a second verifier confirms (2:30–2:50) `[UNKNOWN]`
+## Shot 7: a second verifier confirms (2:30–2:50)
 
 From a second person's key, not a second key of the deployer, open the checker's
 `in a browser` link for the same package. Adena signs the prefilled `Confirm`. Back on the
 package page the badge turns **✅ Confirmed**. If no second person is available, skip this
 shot rather than fake it.
 
-## Shot 8: a wrong claim gets caught (2:50–3:05), local plus `[UNKNOWN]`
+**Done on chain, 2026-12-15:** an outside tester confirmed seal #2 (`gno.land/p/nt/avl/v0`) from
+`g1nfv4g7p4lg0ytrunx6j9cx3nx0d4vyqhzrztp9` at block 1,875,119. The seal and the badge read
+**Confirmed** `[VERIFIED: vm/qrender json/seal/2 on 2026-12-15]`. The film predates it; the live
+proof is https://suiteseal.vercel.app/seal/2.
+
+## Shot 8: a wrong claim gets caught (2:50–3:05)
 
 Local part: the realm rejects a confirmation whose numbers differ. This is
 `TestConfirmRejectsDifferentResults`, which passes in `make test`:
@@ -104,8 +108,10 @@ Local part: the realm rejects a confirmation whose numbers differ. This is
 tools/bin/gno test -v -run 'TestConfirmRejectsDifferentResults|TestDisputesOutweighing' ./realm
 ```
 
-On-chain part `[UNKNOWN]`: in the web app, a seal whose hash does not match the chain shows
-`✗ does not match the chain` and offers only **Dispute**.
+On-chain part: in the web app, a seal whose hash does not match the chain shows
+`✗ does not match the chain` and offers only **Dispute**. The film uses a real case instead. Seal
+#3 claimed 82 tests for a realm whose chain copy passes 24. The checker planned
+`DISPUTE seal #3`, and the sealer withdrew it (`AUDIT.md`).
 
 ## Shot 9: gate a realm on it (3:05–3:25)
 

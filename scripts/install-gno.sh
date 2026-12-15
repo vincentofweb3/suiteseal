@@ -14,6 +14,32 @@ TOOLS=(gno gnokey)
 STAGING="$(mktemp -d)"
 trap 'rm -rf "$STAGING"' EXIT
 
+CURL_RETRY=(--retry 5 --retry-delay 3 --retry-all-errors --connect-timeout 20 --speed-limit 2048 --speed-time 30)
+
+fetch_resumable() {
+  local url="$1" out="$2"
+  if ! curl -fsSL "${CURL_RETRY[@]}" -C - -o "$out" "$url"; then
+    echo "download failed after 5 retries: $url" >&2
+    echo "check the connection and run ./scripts/install-gno.sh again; finished files are kept" >&2
+    exit 1
+  fi
+}
+
+fetch_whole() {
+  local url="$1" out="$2" attempt
+  for attempt in 1 2 3 4 5; do
+    rm -f "$out"
+    if curl -fsSL "${CURL_RETRY[@]}" -o "$out" "$url"; then
+      return 0
+    fi
+    echo "download of $url failed (attempt $attempt of 5); retrying" >&2
+    sleep $((attempt * 3))
+  done
+  echo "download failed after 5 attempts: $url" >&2
+  echo "check the connection and run ./scripts/install-gno.sh again" >&2
+  exit 1
+}
+
 platform_suffix() {
   case "$(uname -s)-$(uname -m)" in
     Linux-x86_64) echo "linux_amd64" ;;
@@ -38,7 +64,7 @@ sha256_check() {
 install_binaries() {
   local suffix tool asset expected_line
   suffix="$(platform_suffix)"
-  curl -fsSL -o "$STAGING/CHECKSUMS.txt" "$RELEASE_URL/CHECKSUMS.txt"
+  fetch_resumable "$RELEASE_URL/CHECKSUMS.txt" "$STAGING/CHECKSUMS.txt"
 
   for tool in "${TOOLS[@]}"; do
     asset="${tool}_${suffix}"
@@ -53,7 +79,7 @@ install_binaries() {
       echo "checking the installed $tool against ${VERSION} CHECKSUMS.txt"
     else
       echo "downloading $asset ${VERSION}"
-      curl -fsSL -o "$STAGING/$asset" "$RELEASE_URL/$asset"
+      fetch_resumable "$RELEASE_URL/$asset" "$STAGING/$asset"
     fi
 
     (cd "$STAGING" && echo "$expected_line" | sha256_check)
@@ -90,7 +116,7 @@ install_gnoroot() {
   partial="$GNOROOT_DIR.partial"
 
   echo "downloading the gno ${VERSION} source tarball for GNOROOT"
-  curl -fsSL -o "$STAGING/gno-source.tar.gz" "$SOURCE_URL"
+  fetch_whole "$SOURCE_URL" "$STAGING/gno-source.tar.gz"
   (cd "$STAGING" && echo "$expected  gno-source.tar.gz" | sha256_check)
 
   rm -rf "$partial"
