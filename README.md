@@ -266,6 +266,7 @@ docs/ARCHITECTURE.md       components, trust model, flows, state, caching, secur
 docs/IMPLEMENTATION.md     the code module by module, decisions, lessons from the testnet
 docs/TESTER-GUIDE.md       step-by-step guide for builders who help test SuiteSeal
 docs/SUBMISSION.md         the DoraHacks requirements checklist and form text
+docs/brand/                the SuiteSeal logo: PNG (light, dark, transparent) and SVG
 docs/DEMO.md               the video shot list
 docs/FACTS.md              every external claim with its source
 AUDIT.md                   what ran, what did not, and the risks
